@@ -86,11 +86,16 @@ if any province-year is missing, non-positive or duplicated.
 
 ## The app
 
-- Choropleth map of the 81 provinces coloured by `gdp_pc_rel_tr`, with a year slider.
+- Choropleth map of the 81 provinces coloured by `gdp_pc_rel_tr`, animated by year with
+  Plotly's own slider and a Play/Pause button. All years are sent to the browser as
+  animation frames, so the map changes instantly while the slider is dragged.
+  The page opens on the latest year.
+- The mouse wheel scrolls the page, not the map; zoom with the map's +/- buttons.
 - Diverging colour scale on a **log scale** centred on 100: blue above the national
   average, red below. Halving (50) and doubling (200) are equally far from the centre.
   The legend is labelled with the original index values (25, 50, 100, 200), and the
   colour range (25–400) is the same for every year, so colours are comparable across years.
 - Transparent background, so the map fits Streamlit's light and dark themes.
 - Hover shows the province name, the index, and GDP per capita in TL and USD.
-- Tables of the 5 highest and 5 lowest provinces for the selected year.
+- Tables of the 5 highest and 5 lowest provinces, with their own year selector
+  (Plotly's slider runs in the browser, so the Python tables cannot follow it).

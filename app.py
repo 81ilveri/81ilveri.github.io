@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.boundaries import BoundaryMatchError, load_province_geojson
-from src.map_figure import make_choropleth
+from src.map_figure import PLOTLY_CONFIG, make_animated_map
 
 DATA_FILE = "data/clean/gdp_per_capita.csv"
 
@@ -37,33 +37,24 @@ except BoundaryMatchError as e:
     st.stop()
 
 
-# --- Controls ------------------------------------------------------------------------
+# --- Map -------------------------------------------------------------------------------
 
 st.title("GDP per capita across Turkey's 81 provinces")
 st.caption(
     "Relative index: province GDP per capita ÷ Türkiye GDP per capita × 100. "
-    "Blue = above the national average, red = below."
+    "Blue = above the national average, red = below. "
+    "Drag the year slider under the map or press Play."
 )
 
-year = st.slider(
-    "Year",
-    min_value=int(df["year"].min()),
-    max_value=int(df["year"].max()),
-    value=int(df["year"].max()),
-)
-year_df = df[df["year"] == year]
+# The animated figure (one frame per year, Plotly's own slider and Play button)
+# is built in src/map_figure.py. theme="streamlit" lets Streamlit set the text
+# colours, so the legend and slider stay readable in light and dark mode.
+# PLOTLY_CONFIG turns off scroll-wheel zoom, so the page scrolls over the map.
+fig = make_animated_map(df, geojson)
+st.plotly_chart(fig, width="stretch", theme="streamlit", config=PLOTLY_CONFIG)
 
 
-# --- Map -------------------------------------------------------------------------------
-
-# The figure is built in src/map_figure.py (log colour scale, transparent background).
-# theme="streamlit" lets Streamlit set text colours, so the legend stays readable
-# in both light and dark mode.
-fig = make_choropleth(year_df, geojson)
-st.plotly_chart(fig, width="stretch", theme="streamlit")
-
-
-# --- Top / bottom 5 table ----------------------------------------------------------------
+# --- Top / bottom 5 tables -------------------------------------------------------------
 
 def ranking_table(rows: pd.DataFrame):
     table = rows[["province", "gdp_pc_rel_tr", "gdp_pc_tl", "gdp_pc_usd"]].rename(
@@ -79,14 +70,30 @@ def ranking_table(rows: pd.DataFrame):
     )
 
 
-ranked = year_df.sort_values("gdp_pc_rel_tr", ascending=False)
-left, right = st.columns(2)
-with left:
-    st.subheader(f"Highest 5 in {year}")
-    st.dataframe(ranking_table(ranked.head(5)), hide_index=True, width="stretch")
-with right:
-    st.subheader(f"Lowest 5 in {year}")
-    st.dataframe(ranking_table(ranked.tail(5).iloc[::-1]), hide_index=True, width="stretch")
+# st.fragment: changing this year reruns only this function, not the whole page,
+# so the map above is not redrawn and keeps the year chosen on its own slider.
+@st.fragment
+def ranking_tables(df: pd.DataFrame) -> None:
+    years = sorted(df["year"].unique())
+    st.subheader("Highest and lowest provinces")
+    selector, _ = st.columns([2, 3])
+    with selector:
+        year = st.selectbox(
+            "Year for the tables below (separate from the map slider)",
+            options=years,
+            index=len(years) - 1,          # default: latest year
+        )
+    ranked = df[df["year"] == year].sort_values("gdp_pc_rel_tr", ascending=False)
+    left, right = st.columns(2)
+    with left:
+        st.markdown(f"**Highest 5 in {year}**")
+        st.dataframe(ranking_table(ranked.head(5)), hide_index=True, width="stretch")
+    with right:
+        st.markdown(f"**Lowest 5 in {year}**")
+        st.dataframe(ranking_table(ranked.tail(5).iloc[::-1]), hide_index=True, width="stretch")
+
+
+ranking_tables(df)
 
 st.caption(
     "Data: TÜİK, Kişi Başına GSYH (2009 bazlı), current prices. "

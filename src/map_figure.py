@@ -1,4 +1,4 @@
-"""Build the choropleth map figure (kept separate from app.py so it can be tested).
+"""Build the animated choropleth map (kept separate from app.py so it can be tested).
 
 Colour uses a log scale: the colour value is log2(index / 100), so
     100 (national average) -> 0      (centre, white)
@@ -6,11 +6,15 @@ Colour uses a log scale: the colour value is log2(index / 100), so
      25 (a quarter)        -> -2     400 (4x)     -> +2
 Halving and doubling are therefore equally far from the centre.
 The legend and the hover still show the original index values.
+
+Animation: the figure holds one "frame" per year. Plotly's own slider and
+Play button switch between frames inside the browser, so the map updates
+while the slider is dragged, without a round trip to the Python server.
 """
 
 import numpy as np
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 
 TICK_VALUES = [25, 50, 100, 200]   # original index values shown on the legend
 LOG_LIMIT = 2                      # colour range: 100 / 2**2 = 25 to 100 * 2**2 = 400
@@ -19,6 +23,23 @@ LOG_LIMIT = 2                      # colour range: 100 / 2**2 = 25 to 100 * 2**2
 # against both pale (near 100) and saturated province colours.
 BORDER_COLOR = "rgba(128, 128, 128, 0.6)"
 TRANSPARENT = "rgba(0, 0, 0, 0)"
+CONTROL_BG = "rgba(128, 128, 128, 0.25)"  # slider rail / buttons, fine in both themes
+
+HOVER_TEMPLATE = (
+    "<b>%{customdata[0]}</b><br>"
+    "Index (Türkiye = 100): %{customdata[1]:.1f}<br>"
+    "GDP per capita: %{customdata[2]:,.0f} TL<br>"
+    "GDP per capita: $%{customdata[3]:,.0f}"
+    "<extra></extra>"                # hides the default trace-name box
+)
+
+# Passed to st.plotly_chart(config=...): the mouse wheel / trackpad scrolls the
+# page instead of zooming the map. Zoom stays available via the +/- buttons.
+PLOTLY_CONFIG = {
+    "scrollZoom": False,
+    "displaylogo": False,
+    "modeBarButtonsToRemove": ["select2d", "lasso2d", "toImage"],
+}
 
 
 def geojson_bounds(geojson: dict, pad: float = 0.25) -> tuple[list[float], list[float]]:
@@ -42,55 +63,99 @@ def geojson_bounds(geojson: dict, pad: float = 0.25) -> tuple[list[float], list[
     return [min(lons) - pad, max(lons) + pad], [min(lats) - pad, max(lats) + pad]
 
 
-def make_choropleth(year_df: pd.DataFrame, geojson: dict):
-    df = year_df.assign(log_index=np.log2(year_df["gdp_pc_rel_tr"] / 100))
+def _year_values(year_df: pd.DataFrame) -> dict:
+    """The parts of the map that change from year to year."""
+    year_df = year_df.sort_values("plate_code")  # same province order in every frame
+    return dict(
+        locations=year_df["plate_code"],
+        z=np.log2(year_df["gdp_pc_rel_tr"] / 100),
+        customdata=year_df[["province", "gdp_pc_rel_tr", "gdp_pc_tl", "gdp_pc_usd"]].values,
+    )
 
-    fig = px.choropleth(
-        df,
-        geojson=geojson,
-        locations="plate_code",          # matched to each feature's "id" (= plate code)
-        color="log_index",
-        color_continuous_scale="RdBu",   # red (below 100) - white (100) - blue (above)
-        range_color=(-LOG_LIMIT, LOG_LIMIT),  # symmetric and the same for every year
-        custom_data=["province", "gdp_pc_rel_tr", "gdp_pc_tl", "gdp_pc_usd"],
-        projection="mercator",
+
+def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = None):
+    """df: provinces only, all years. start_year: year shown when the page opens."""
+    years = sorted(df["year"].unique())
+    start_year = start_year or years[-1]
+
+    # 1) The visible trace: shapes, hover and styling are set once, here.
+    fig = go.Figure(
+        go.Choropleth(
+            geojson=geojson,               # features carry "id" = plate code
+            coloraxis="coloraxis",         # colour settings shared by all frames
+            hovertemplate=HOVER_TEMPLATE,
+            marker_line_color=BORDER_COLOR,
+            marker_line_width=0.6,
+            **_year_values(df[df["year"] == start_year]),
+        )
     )
-    fig.update_traces(
-        hovertemplate=(
-            "<b>%{customdata[0]}</b><br>"
-            "Index (Türkiye = 100): %{customdata[1]:.1f}<br>"
-            "GDP per capita: %{customdata[2]:,.0f} TL<br>"
-            "GDP per capita: $%{customdata[3]:,.0f}"
-            "<extra></extra>"            # hides the default trace-name box
-        ),
-        marker_line_color=BORDER_COLOR,
-        marker_line_width=0.6,
+
+    # 2) One frame per year with only the changing values (small and fast).
+    fig.frames = [
+        go.Frame(name=str(y), data=[go.Choropleth(**_year_values(df[df["year"] == y]))])
+        for y in years
+    ]
+
+    # 3) Plotly's slider and Play/Pause buttons, which run in the browser.
+    #    redraw=True is required for maps; duration=0 makes dragging instant.
+    def go_to(frame_names, duration):
+        return [frame_names, {"mode": "immediate", "frame": {"duration": duration, "redraw": True},
+                              "transition": {"duration": 0}}]
+
+    slider = dict(
+        active=years.index(start_year),
+        steps=[dict(label=str(y), method="animate", args=go_to([str(y)], 0)) for y in years],
+        currentvalue=dict(prefix="Year: ", font=dict(size=16)),
+        x=0.1, len=0.9, y=0.16, yanchor="top",
+        pad=dict(t=0, b=0),
+        bgcolor=CONTROL_BG, bordercolor=CONTROL_BG, activebgcolor="#888",
+        tickcolor="#888", font=dict(size=10),
     )
-    # Zoom to the provinces' bounding box; visible=False: no world map behind them.
+    play_pause = dict(
+        type="buttons",
+        direction="left",
+        showactive=False,
+        x=0.09, xanchor="right", y=0.16, yanchor="top",
+        pad=dict(t=28, r=10),
+        bgcolor=CONTROL_BG, bordercolor=CONTROL_BG,
+        buttons=[
+            # Play always runs 2004 -> latest (the page opens on the last year).
+            dict(label="▶ Play", method="animate", args=go_to([str(y) for y in years], 600)),
+            dict(label="❚❚ Pause", method="animate", args=go_to([None], 0)),
+        ],
+    )
+
     lon_range, lat_range = geojson_bounds(geojson)
     fig.update_geos(
+        domain=dict(y=[0.2, 1]),           # top 80% map, below it the slider
         fitbounds=False,
         lonaxis_range=lon_range,
         lataxis_range=lat_range,
-        visible=False,
+        projection_type="mercator",
+        visible=False,                     # no world map behind the provinces
         bgcolor=TRANSPARENT,
     )
     fig.update_layout(
-        height=540,
+        height=640,
         margin=dict(l=0, r=0, t=0, b=70),  # bottom margin holds the legend
         paper_bgcolor=TRANSPARENT,
         plot_bgcolor=TRANSPARENT,
-        # Horizontal legend under the map, so the map gets the full width.
-        coloraxis_colorbar=dict(
-            title=dict(text="Index, Türkiye = 100 (log scale)", side="top"),
-            orientation="h",
-            x=0.5, xanchor="center",
-            y=0, yanchor="top",
-            len=0.45,
-            thickness=12,
-            tickvals=np.log2(np.array(TICK_VALUES) / 100),  # positions on the log scale
-            ticktext=[str(v) for v in TICK_VALUES],          # labels in original values
-            outlinewidth=0,
+        sliders=[slider],
+        updatemenus=[play_pause],
+        coloraxis=dict(
+            colorscale="RdBu",             # red (below 100) - white (100) - blue (above)
+            cmin=-LOG_LIMIT, cmax=LOG_LIMIT,  # fixed and symmetric for every frame
+            colorbar=dict(
+                title=dict(text="Index, Türkiye = 100 (log scale)", side="top"),
+                orientation="h",
+                x=0.5, xanchor="center",
+                y=0, yanchor="top",
+                len=0.45,
+                thickness=12,
+                tickvals=np.log2(np.array(TICK_VALUES) / 100),  # positions on the log scale
+                ticktext=[str(v) for v in TICK_VALUES],          # labels in original values
+                outlinewidth=0,
+            ),
         ),
     )
     return fig
