@@ -35,7 +35,7 @@ The app stops with an error if any of the 81 provinces does not match.
 ```
 data/raw/      original downloads (read-only)
 data/clean/    cleaned outputs created by the scripts
-src/           Python scripts (cleaning, boundary download, matching)
+src/           Python code (cleaning, boundaries, map figure, translations in i18n.py)
 app.py         Streamlit app with the interactive map
 ```
 
@@ -96,6 +96,17 @@ if any province-year is missing, non-positive or duplicated.
   The legend is labelled with the original index values (25, 50, 100, 200), and the
   colour range (25–400) is the same for every year, so colours are comparable across years.
 - Transparent background, so the map fits Streamlit's light and dark themes.
+- **Language:** Turkish by default, English via the TR / EN switch at the top right.
+  All visible text, including map labels and hover text, switches language. Numbers follow the
+  language: `1.142.649` and `159,9` in Turkish, `1,142,649` and `159.9` in English.
+  Province names stay in Turkish in both languages.
+
+### Adding or changing text
+
+All user-facing text lives in `src/i18n.py`, in one dictionary per language.
+To add text for a new feature, add the same key to both dictionaries and use
+`t(lang, "key")` in the code. Run `python -m src.i18n` to check that both
+languages have the same keys.
 - Hover shows the province name, the index, and GDP per capita in TL and USD.
 - Tables of the 5 highest and 5 lowest provinces, with their own year selector
   (Plotly's slider runs in the browser, so the Python tables cannot follow it).

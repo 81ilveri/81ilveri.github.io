@@ -16,6 +16,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from src.i18n import DEFAULT_LANGUAGE, t
+
 TICK_VALUES = [25, 50, 100, 200]   # original index values shown on the legend
 LOG_LIMIT = 2                      # colour range: 100 / 2**2 = 25 to 100 * 2**2 = 400
 
@@ -25,13 +27,16 @@ BORDER_COLOR = "rgba(128, 128, 128, 0.6)"
 TRANSPARENT = "rgba(0, 0, 0, 0)"
 CONTROL_BG = "rgba(128, 128, 128, 0.25)"  # slider rail / buttons, fine in both themes
 
-HOVER_TEMPLATE = (
-    "<b>%{customdata[0]}</b><br>"
-    "Index (Türkiye = 100): %{customdata[1]:.1f}<br>"
-    "GDP per capita: %{customdata[2]:,.0f} TL<br>"
-    "GDP per capita: $%{customdata[3]:,.0f}"
-    "<extra></extra>"                # hides the default trace-name box
-)
+
+def hover_template(lang: str) -> str:
+    """Tooltip text; the numbers are formatted by Plotly using layout.separators."""
+    return (
+        "<b>%{customdata[0]}</b><br>"                                  # province name
+        f"{t(lang, 'hover_index')}: %{{customdata[1]:.1f}}<br>"
+        f"{t(lang, 'hover_gdp')}: {t(lang, 'hover_tl')}<br>"
+        f"{t(lang, 'hover_gdp')}: {t(lang, 'hover_usd')}"
+        "<extra></extra>"            # hides the default trace-name box
+    )
 
 # Passed to st.plotly_chart(config=...): the mouse wheel / trackpad scrolls the
 # page instead of zooming the map. Zoom stays available via the +/- buttons.
@@ -73,8 +78,10 @@ def _year_values(year_df: pd.DataFrame) -> dict:
     )
 
 
-def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = None):
-    """df: provinces only, all years. start_year: year shown when the page opens."""
+def make_animated_map(
+    df: pd.DataFrame, geojson: dict, lang: str = DEFAULT_LANGUAGE, start_year: int | None = None
+):
+    """df: provinces only, all years. lang: "tr" or "en". start_year: shown on page open."""
     years = sorted(df["year"].unique())
     start_year = start_year or years[-1]
 
@@ -83,7 +90,7 @@ def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = 
         go.Choropleth(
             geojson=geojson,               # features carry "id" = plate code
             coloraxis="coloraxis",         # colour settings shared by all frames
-            hovertemplate=HOVER_TEMPLATE,
+            hovertemplate=hover_template(lang),
             marker_line_color=BORDER_COLOR,
             marker_line_width=0.6,
             **_year_values(df[df["year"] == start_year]),
@@ -105,7 +112,7 @@ def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = 
     slider = dict(
         active=years.index(start_year),
         steps=[dict(label=str(y), method="animate", args=go_to([str(y)], 0)) for y in years],
-        currentvalue=dict(prefix="Year: ", font=dict(size=16)),
+        currentvalue=dict(prefix=t(lang, "slider_prefix"), font=dict(size=16)),
         x=0.1, len=0.9, y=0.16, yanchor="top",
         pad=dict(t=0, b=0),
         bgcolor=CONTROL_BG, bordercolor=CONTROL_BG, activebgcolor="#888",
@@ -120,8 +127,8 @@ def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = 
         bgcolor=CONTROL_BG, bordercolor=CONTROL_BG,
         buttons=[
             # Play always runs 2004 -> latest (the page opens on the last year).
-            dict(label="▶ Play", method="animate", args=go_to([str(y) for y in years], 600)),
-            dict(label="❚❚ Pause", method="animate", args=go_to([None], 0)),
+            dict(label=t(lang, "play"), method="animate", args=go_to([str(y) for y in years], 600)),
+            dict(label=t(lang, "pause"), method="animate", args=go_to([None], 0)),
         ],
     )
 
@@ -140,13 +147,15 @@ def make_animated_map(df: pd.DataFrame, geojson: dict, start_year: int | None = 
         margin=dict(l=0, r=0, t=0, b=70),  # bottom margin holds the legend
         paper_bgcolor=TRANSPARENT,
         plot_bgcolor=TRANSPARENT,
+        # Decimal and thousands separators for all numbers Plotly formats (hover).
+        separators=t(lang, "plotly_separators"),
         sliders=[slider],
         updatemenus=[play_pause],
         coloraxis=dict(
             colorscale="RdBu",             # red (below 100) - white (100) - blue (above)
             cmin=-LOG_LIMIT, cmax=LOG_LIMIT,  # fixed and symmetric for every frame
             colorbar=dict(
-                title=dict(text="Index, Türkiye = 100 (log scale)", side="top"),
+                title=dict(text=t(lang, "legend_title"), side="top"),
                 orientation="h",
                 x=0.5, xanchor="center",
                 y=0, yanchor="top",

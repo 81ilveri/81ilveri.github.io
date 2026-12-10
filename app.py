@@ -2,20 +2,27 @@
 
 Run from the project root:
     streamlit run app.py
+
+All visible text comes from src/i18n.py (Turkish by default, English optional).
 """
 
 import pandas as pd
 import streamlit as st
 
 from src.boundaries import BoundaryMatchError, load_province_geojson
+from src.i18n import DEFAULT_LANGUAGE, LANGUAGES, format_number, t
 from src.map_figure import PLOTLY_CONFIG, make_animated_map
 
 DATA_FILE = "data/clean/gdp_per_capita.csv"
 
-st.set_page_config(page_title="Turkey: GDP per capita by province", layout="wide")
+# The language switch stores its value in st.session_state["lang"]. We read it
+# here, before drawing the switch, because set_page_config must come first and
+# the browser-tab title should already be in the chosen language.
+lang = st.session_state.get("lang", DEFAULT_LANGUAGE)
+st.set_page_config(page_title=t(lang, "page_title"), layout="wide")
 
 
-# --- Data loading (cached: runs once, not on every slider move) -------------------
+# --- Data loading (cached: runs once, not on every interaction) ---------------------
 
 @st.cache_data
 def load_data() -> pd.DataFrame:
@@ -37,65 +44,75 @@ except BoundaryMatchError as e:
     st.stop()
 
 
-# --- Map -------------------------------------------------------------------------------
+# --- Language switch (top right) and title ------------------------------------------
 
-st.title("GDP per capita across Turkey's 81 provinces")
-st.caption(
-    "Relative index: province GDP per capita ÷ Türkiye GDP per capita × 100. "
-    "Blue = above the national average, red = below. "
-    "Drag the year slider under the map or press Play."
-)
+title_col, lang_col = st.columns([8, 1], vertical_alignment="center")
+with lang_col:
+    lang = st.radio(
+        "Dil / Language",
+        options=list(LANGUAGES),            # ["tr", "en"]
+        format_func=LANGUAGES.get,          # shown as "TR" / "EN"
+        horizontal=True,
+        label_visibility="collapsed",
+        key="lang",                         # default comes from session_state above
+    )
+with title_col:
+    st.title(t(lang, "title"))
+st.caption(t(lang, "description"))
+
+
+# --- Map -------------------------------------------------------------------------------
 
 # The animated figure (one frame per year, Plotly's own slider and Play button)
 # is built in src/map_figure.py. theme="streamlit" lets Streamlit set the text
 # colours, so the legend and slider stay readable in light and dark mode.
 # PLOTLY_CONFIG turns off scroll-wheel zoom, so the page scrolls over the map.
-fig = make_animated_map(df, geojson)
+fig = make_animated_map(df, geojson, lang)
 st.plotly_chart(fig, width="stretch", theme="streamlit", config=PLOTLY_CONFIG)
 
 
 # --- Top / bottom 5 tables -------------------------------------------------------------
 
-def ranking_table(rows: pd.DataFrame):
-    table = rows[["province", "gdp_pc_rel_tr", "gdp_pc_tl", "gdp_pc_usd"]].rename(
-        columns={
-            "province": "Province",
-            "gdp_pc_rel_tr": "Index (TR = 100)",
-            "gdp_pc_tl": "GDP pc (TL)",
-            "gdp_pc_usd": "GDP pc (USD)",
-        }
-    )
-    return table.style.format(
-        {"Index (TR = 100)": "{:.1f}", "GDP pc (TL)": "{:,.0f}", "GDP pc (USD)": "{:,.0f}"}
-    )
+def ranking_table(rows: pd.DataFrame, lang: str):
+    columns = {
+        "province": t(lang, "col_province"),
+        "gdp_pc_rel_tr": t(lang, "col_index"),
+        "gdp_pc_tl": t(lang, "col_tl"),
+        "gdp_pc_usd": t(lang, "col_usd"),
+    }
+    table = rows[list(columns)].rename(columns=columns)
+    # Format numbers as text in the chosen language (1.142.649 vs 1,142,649).
+    return table.style.format({
+        columns["gdp_pc_rel_tr"]: lambda v: format_number(v, lang, decimals=1),
+        columns["gdp_pc_tl"]: lambda v: format_number(v, lang),
+        columns["gdp_pc_usd"]: lambda v: format_number(v, lang),
+    })
 
 
 # st.fragment: changing this year reruns only this function, not the whole page,
 # so the map above is not redrawn and keeps the year chosen on its own slider.
 @st.fragment
-def ranking_tables(df: pd.DataFrame) -> None:
+def ranking_tables(df: pd.DataFrame, lang: str) -> None:
     years = sorted(df["year"].unique())
-    st.subheader("Highest and lowest provinces")
+    st.subheader(t(lang, "tables_heading"))
     selector, _ = st.columns([2, 3])
     with selector:
         year = st.selectbox(
-            "Year for the tables below (separate from the map slider)",
+            t(lang, "table_year_label"),
             options=years,
             index=len(years) - 1,          # default: latest year
+            key="table_year",              # keeps the chosen year when the language changes
         )
     ranked = df[df["year"] == year].sort_values("gdp_pc_rel_tr", ascending=False)
     left, right = st.columns(2)
     with left:
-        st.markdown(f"**Highest 5 in {year}**")
-        st.dataframe(ranking_table(ranked.head(5)), hide_index=True, width="stretch")
+        st.markdown(f"**{t(lang, 'top5', year=year)}**")
+        st.dataframe(ranking_table(ranked.head(5), lang), hide_index=True, width="stretch")
     with right:
-        st.markdown(f"**Lowest 5 in {year}**")
-        st.dataframe(ranking_table(ranked.tail(5).iloc[::-1]), hide_index=True, width="stretch")
+        st.markdown(f"**{t(lang, 'bottom5', year=year)}**")
+        st.dataframe(ranking_table(ranked.tail(5).iloc[::-1], lang), hide_index=True, width="stretch")
 
 
-ranking_tables(df)
+ranking_tables(df, lang)
 
-st.caption(
-    "Data: TÜİK, Kişi Başına GSYH (2009 bazlı), current prices. "
-    "Boundaries: Natural Earth (public domain)."
-)
+st.caption(t(lang, "footer"))
