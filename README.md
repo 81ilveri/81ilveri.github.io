@@ -3,9 +3,12 @@
 An interactive map comparing Turkey's 81 provinces: regional inequality,
 convergence over time, and a development index whose weights the user chooses.
 
-**Status:** step 1 of the project, data cleaning. The map and analysis come later.
+**Status:** data cleaning and a first interactive map of GDP per capita are done.
+The analysis (inequality, convergence, development index) comes next.
 
-## Data source
+## Data sources
+
+### GDP per capita
 
 TÜİK (Turkish Statistical Institute), Merkezi Dağıtım Sistemi (MEDAS):
 **Bölgesel Hesaplar > Kişi Başına GSYH, 2009 bazlı**
@@ -14,12 +17,26 @@ TÜİK (Turkish Statistical Institute), Merkezi Dağıtım Sistemi (MEDAS):
 The original export is stored unchanged in `data/raw/tuik_gdp_per_capita_2004_2025.xls`.
 Files in `data/raw/` are never modified; all cleaning happens in code.
 
+### Province boundaries
+
+[Natural Earth](https://www.naturalearthdata.com/) 1:10m *Admin 1 – States, Provinces*,
+release v5.1.2 ([GitHub](https://github.com/nvkelso/natural-earth-vector)).
+**Licence: public domain** ([terms of use](https://www.naturalearthdata.com/about/terms-of-use/)).
+Made with Natural Earth.
+
+`data/raw/turkey_provinces_natural_earth.geojson` contains the 81 Turkish features of
+that world file, with geometry and properties unchanged. It is created by
+`python src/fetch_boundaries.py`. Provinces are matched to the data by plate code,
+taken from the ISO 3166-2 code (`TR-34` → 34), and the Turkish names are checked as well.
+The app stops with an error if any of the 81 provinces does not match.
+
 ## Project structure
 
 ```
 data/raw/      original downloads (read-only)
 data/clean/    cleaned outputs created by the scripts
-src/           Python scripts
+src/           Python scripts (cleaning, boundary download, matching)
+app.py         Streamlit app with the interactive map
 ```
 
 ## Cleaned data: `data/clean/gdp_per_capita.csv`
@@ -41,14 +58,36 @@ comparisons over time. To keep provinces only, filter out `plate_code == "TR"`.
 
 ## How to run
 
+Set up once:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python src/clean_gdp.py
 ```
 
-The script finds the header row, the USD/TL blocks and the year column by their
+Start the interactive map (opens in your browser at http://localhost:8501):
+
+```bash
+streamlit run app.py
+```
+
+The cleaned CSV and the boundary file are already in the repository. To rebuild them:
+
+```bash
+python src/clean_gdp.py          # TÜİK .xls -> data/clean/gdp_per_capita.csv
+python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
+```
+
+`clean_gdp.py` finds the header row, the USD/TL blocks and the year column by their
 labels, so it keeps working when TÜİK adds a new year. It stops with an error if
 the data does not contain exactly 81 provinces (plate codes 1–81) plus Türkiye,
 if any province-year is missing, non-positive or duplicated.
+
+## The app
+
+- Choropleth map of the 81 provinces coloured by `gdp_pc_rel_tr`, with a year slider.
+- Diverging colour scale centred on 100: blue above the national average, red below.
+  The colour range is the same for every year, so colours are comparable across years.
+- Hover shows the province name, the index, and GDP per capita in TL and USD.
+- Tables of the 5 highest and 5 lowest provinces for the selected year.
