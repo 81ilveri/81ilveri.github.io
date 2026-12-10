@@ -5,10 +5,10 @@ Run from the project root:
 """
 
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 from src.boundaries import BoundaryMatchError, load_province_geojson
+from src.map_figure import make_choropleth
 
 DATA_FILE = "data/clean/gdp_per_capita.csv"
 
@@ -56,37 +56,11 @@ year_df = df[df["year"] == year]
 
 # --- Map -------------------------------------------------------------------------------
 
-# A fixed colour range, symmetric around 100 and the same for every year,
-# so a colour means the same index value whichever year is selected.
-max_distance = (df["gdp_pc_rel_tr"] - 100).abs().max()
-
-fig = px.choropleth(
-    year_df,
-    geojson=geojson,
-    locations="plate_code",          # matched to each feature's "id" (= plate code)
-    color="gdp_pc_rel_tr",
-    color_continuous_scale="RdBu",   # diverging: red (low) - white (100) - blue (high)
-    range_color=(100 - max_distance, 100 + max_distance),
-    custom_data=["province", "gdp_pc_rel_tr", "gdp_pc_tl", "gdp_pc_usd"],
-)
-fig.update_traces(
-    hovertemplate=(
-        "<b>%{customdata[0]}</b><br>"
-        "Index (Türkiye = 100): %{customdata[1]:.1f}<br>"
-        "GDP per capita: %{customdata[2]:,.0f} TL<br>"
-        "GDP per capita: $%{customdata[3]:,.0f}"
-        "<extra></extra>"            # hides the default trace-name box
-    ),
-    marker_line_color="white",
-    marker_line_width=0.5,
-)
-fig.update_geos(fitbounds="locations", visible=False)  # zoom to Turkey, no world map
-fig.update_layout(
-    height=520,
-    margin=dict(l=0, r=0, t=0, b=0),
-    coloraxis_colorbar=dict(title="Türkiye<br>= 100"),
-)
-st.plotly_chart(fig, width="stretch")
+# The figure is built in src/map_figure.py (log colour scale, transparent background).
+# theme="streamlit" lets Streamlit set text colours, so the legend stays readable
+# in both light and dark mode.
+fig = make_choropleth(year_df, geojson)
+st.plotly_chart(fig, width="stretch", theme="streamlit")
 
 
 # --- Top / bottom 5 table ----------------------------------------------------------------

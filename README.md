@@ -87,7 +87,10 @@ if any province-year is missing, non-positive or duplicated.
 ## The app
 
 - Choropleth map of the 81 provinces coloured by `gdp_pc_rel_tr`, with a year slider.
-- Diverging colour scale centred on 100: blue above the national average, red below.
-  The colour range is the same for every year, so colours are comparable across years.
+- Diverging colour scale on a **log scale** centred on 100: blue above the national
+  average, red below. Halving (50) and doubling (200) are equally far from the centre.
+  The legend is labelled with the original index values (25, 50, 100, 200), and the
+  colour range (25–400) is the same for every year, so colours are comparable across years.
+- Transparent background, so the map fits Streamlit's light and dark themes.
 - Hover shows the province name, the index, and GDP per capita in TL and USD.
 - Tables of the 5 highest and 5 lowest provinces for the selected year.
