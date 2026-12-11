@@ -2,3 +2,4 @@ pandas>=2.2,<4
 xlrd>=2.0.1         # needed by pandas to read the old binary .xls format from TÜİK
 streamlit>=1.50     # web app framework (width="stretch" needs a recent version)
 plotly>=6.0         # interactive choropleth map
+statsmodels>=0.14   # OLS regression for beta convergence

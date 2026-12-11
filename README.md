@@ -35,8 +35,9 @@ The app stops with an error if any of the 81 provinces does not match.
 ```
 data/raw/      original downloads (read-only)
 data/clean/    cleaned outputs created by the scripts
-src/           Python code (cleaning, boundaries, map figure, translations in i18n.py)
-app.py         Streamlit app with the interactive map
+src/           Python code (cleaning, boundaries, figures, convergence analysis, translations)
+app.py         Streamlit entry point: language, navigation, shared title and footer
+views/         the app's pages (map, convergence)
 .streamlit/    Streamlit settings (visitors see no developer toolbar items)
 ```
 
@@ -80,6 +81,12 @@ python src/clean_gdp.py          # TÜİK .xls -> data/clean/gdp_per_capita.csv
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
 ```
 
+Print the convergence results in the terminal:
+
+```bash
+python -m src.convergence
+```
+
 `clean_gdp.py` finds the header row, the USD/TL blocks and the year column by their
 labels, so it keeps working when TÜİK adds a new year. It stops with an error if
 the data does not contain exactly 81 provinces (plate codes 1–81) plus Türkiye,
@@ -116,3 +123,22 @@ languages have the same keys.
 - Hover shows the province name, the index, and GDP per capita in TL and USD.
 - Tables of the 5 highest and 5 lowest provinces, with their own year selector
   (Plotly's slider runs in the browser, so the Python tables cannot follow it).
+
+## Convergence page (Yakınsama)
+
+The second page asks whether provinces are getting closer to each other over time.
+It uses `gdp_pc_rel_tr` (Türkiye = 100) for the 81 provinces. Dividing by the national
+value removes inflation and national growth. The analysis lives in
+`src/convergence.py`, without any Streamlit code, so it can be run and tested on its own.
+
+- **Sigma convergence:** for each year, the standard deviation of ln(index) across
+  provinces and the coefficient of variation (sd ÷ mean). A falling line means
+  provinces are getting closer.
+- **Beta convergence:** average annual log growth of the index over a period,
+  regressed on ln(start index / 100). OLS with heteroskedasticity-robust (HC3) standard
+  errors, via statsmodels. β < 0 means provinces that started lower grew faster.
+  Implied convergence speed: λ = −ln(1 + β·T) / T. Run for 2004–2025,
+  2004–2014 and 2014–2025.
+- **Caveats (also shown in the app):** provinces are not weighted by population; the
+  data are nominal GDP relative to the national average; the measures describe
+  patterns, not causes.
