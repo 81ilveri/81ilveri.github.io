@@ -10,15 +10,21 @@ import pandas as pd
 import streamlit as st
 
 from src.boundaries import BoundaryMatchError, load_province_geojson
+from src.device import detect_device
 from src.i18n import DEFAULT_LANGUAGE, LANGUAGES, format_number, t
 from src.map_figure import PLOTLY_CONFIG, make_animated_map
 
 DATA_FILE = "data/clean/gdp_per_capita.csv"
 
-# The language switch stores its value in st.session_state["lang"]. We read it
-# here, before drawing the switch, because set_page_config must come first and
-# the browser-tab title should already be in the chosen language.
-lang = st.session_state.get("lang", DEFAULT_LANGUAGE)
+# Language: the URL (?lang=en / ?lang=tr) is the source of truth, so reloads and
+# shared links keep the language. Turkish when the parameter is missing or unknown.
+# On the first run of a session we copy it into st.session_state["lang"], which
+# is the value the TR / EN switch below shows. We do this before set_page_config
+# so the browser-tab title is already in the chosen language.
+if "lang" not in st.session_state:
+    url_lang = st.query_params.get("lang", DEFAULT_LANGUAGE).lower()
+    st.session_state["lang"] = url_lang if url_lang in LANGUAGES else DEFAULT_LANGUAGE
+lang = st.session_state["lang"]
 st.set_page_config(page_title=t(lang, "page_title"), layout="wide")
 
 
@@ -54,7 +60,9 @@ with lang_col:
         format_func=LANGUAGES.get,          # shown as "TR" / "EN"
         horizontal=True,
         label_visibility="collapsed",
-        key="lang",                         # default comes from session_state above
+        key="lang",                         # initial value set from the URL above
+        # Write the choice back into the URL when the switch is clicked.
+        on_change=lambda: st.query_params.update(lang=st.session_state["lang"]),
     )
 with title_col:
     st.title(t(lang, "title"))
@@ -67,7 +75,10 @@ st.caption(t(lang, "description"))
 # is built in src/map_figure.py. theme="streamlit" lets Streamlit set the text
 # colours, so the legend and slider stay readable in light and dark mode.
 # PLOTLY_CONFIG turns off scroll-wheel zoom, so the page scrolls over the map.
-fig = make_animated_map(df, geojson, lang)
+# On phones/tablets (guessed from the User-Agent header) drag-to-pan is off too,
+# so a finger drag scrolls the page; phones also get a shorter map.
+touch, phone = detect_device(st.context.headers)
+fig = make_animated_map(df, geojson, lang, touch=touch, phone=phone)
 st.plotly_chart(fig, width="stretch", theme="streamlit", config=PLOTLY_CONFIG)
 
 

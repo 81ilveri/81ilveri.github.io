@@ -1,0 +1,6 @@
+# Streamlit settings for this app (read automatically by `streamlit run app.py`).
+
+[client]
+# "viewer": visitors see no developer items in the toolbar ("Deploy" button,
+# developer options in the menu).
+toolbarMode = "viewer"

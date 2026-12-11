@@ -79,11 +79,28 @@ def _year_values(year_df: pd.DataFrame) -> dict:
 
 
 def make_animated_map(
-    df: pd.DataFrame, geojson: dict, lang: str = DEFAULT_LANGUAGE, start_year: int | None = None
+    df: pd.DataFrame,
+    geojson: dict,
+    lang: str = DEFAULT_LANGUAGE,
+    *,
+    touch: bool = False,
+    phone: bool = False,
+    start_year: int | None = None,
 ):
-    """df: provinces only, all years. lang: "tr" or "en". start_year: shown on page open."""
+    """Build the animated map.
+
+    df: provinces only, all years. lang: "tr" or "en".
+    touch: True on phones/tablets -> no drag-to-pan, so a finger drag scrolls the page.
+    phone: True on small screens -> shorter figure.
+    start_year: year shown when the page opens (default: latest).
+    """
     years = sorted(df["year"].unique())
     start_year = start_year or years[-1]
+
+    # Vertical layout in pixels: [ map | slider block (~100 px) | legend (70 px margin) ].
+    height = 380 if phone else 640
+    legend_px, slider_px = 70, 100
+    slider_top = slider_px / (height - legend_px)  # top of the slider block, as a fraction
 
     # 1) The visible trace: shapes, hover and styling are set once, here.
     fig = go.Figure(
@@ -113,17 +130,20 @@ def make_animated_map(
         active=years.index(start_year),
         steps=[dict(label=str(y), method="animate", args=go_to([str(y)], 0)) for y in years],
         currentvalue=dict(prefix=t(lang, "slider_prefix"), font=dict(size=16)),
-        x=0.1, len=0.9, y=0.16, yanchor="top",
+        x=0, len=1, y=slider_top, yanchor="top",   # full width
         pad=dict(t=0, b=0),
         bgcolor=CONTROL_BG, bordercolor=CONTROL_BG, activebgcolor="#888",
-        tickcolor="#888", font=dict(size=10),
+        tickcolor="#888",
+        font=dict(size=10),   # on narrow screens Plotly skips labels that would overlap
     )
     play_pause = dict(
         type="buttons",
         direction="left",
         showactive=False,
-        x=0.09, xanchor="right", y=0.16, yanchor="top",
-        pad=dict(t=28, r=10),
+        # Right end of the "Year: 2025" row, above the slider. (Placed left of the
+        # slider, the buttons stuck out and Plotly shrank the map to make room.)
+        x=1, xanchor="right", y=slider_top, yanchor="top",
+        pad=dict(t=0, r=0),
         bgcolor=CONTROL_BG, bordercolor=CONTROL_BG,
         buttons=[
             # Play always runs 2004 -> latest (the page opens on the last year).
@@ -134,7 +154,7 @@ def make_animated_map(
 
     lon_range, lat_range = geojson_bounds(geojson)
     fig.update_geos(
-        domain=dict(y=[0.2, 1]),           # top 80% map, below it the slider
+        domain=dict(y=[slider_top + 0.02, 1]),  # map above the slider block
         fitbounds=False,
         lonaxis_range=lon_range,
         lataxis_range=lat_range,
@@ -143,8 +163,11 @@ def make_animated_map(
         bgcolor=TRANSPARENT,
     )
     fig.update_layout(
-        height=640,
-        margin=dict(l=0, r=0, t=0, b=70),  # bottom margin holds the legend
+        height=height,
+        margin=dict(l=0, r=0, t=0, b=legend_px),  # bottom margin holds the legend
+        # Desktop: drag pans the map. Touch: dragging is off, so a finger drag
+        # scrolls the page. Zoom stays available via the +/- buttons either way.
+        dragmode=False if touch else "pan",
         paper_bgcolor=TRANSPARENT,
         plot_bgcolor=TRANSPARENT,
         # Decimal and thousands separators for all numbers Plotly formats (hover).

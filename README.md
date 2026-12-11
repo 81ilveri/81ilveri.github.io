@@ -37,6 +37,7 @@ data/raw/      original downloads (read-only)
 data/clean/    cleaned outputs created by the scripts
 src/           Python code (cleaning, boundaries, map figure, translations in i18n.py)
 app.py         Streamlit app with the interactive map
+.streamlit/    Streamlit settings (visitors see no developer toolbar items)
 ```
 
 ## Cleaned data: `data/clean/gdp_per_capita.csv`
@@ -91,12 +92,17 @@ if any province-year is missing, non-positive or duplicated.
   animation frames, so the map changes instantly while the slider is dragged.
   The page opens on the latest year.
 - The mouse wheel scrolls the page, not the map; zoom with the map's +/- buttons.
+  On phones and tablets, dragging the map is also off, so a finger drag scrolls the page
+  (tap a province to see its values). Touch devices are recognised from the browser's
+  User-Agent header (`src/device.py`). iPads that report themselves as a Mac get
+  the desktop behaviour.
 - Diverging colour scale on a **log scale** centred on 100: blue above the national
   average, red below. Halving (50) and doubling (200) are equally far from the centre.
   The legend is labelled with the original index values (25, 50, 100, 200), and the
   colour range (25–400) is the same for every year, so colours are comparable across years.
 - Transparent background, so the map fits Streamlit's light and dark themes.
 - **Language:** Turkish by default, English via the TR / EN switch at the top right.
+  The choice is stored in the URL (`?lang=en` / `?lang=tr`), so reloads and shared links keep it.
   All visible text, including map labels and hover text, switches language. Numbers follow the
   language: `1.142.649` and `159,9` in Turkish, `1,142,649` and `159.9` in English.
   Province names stay in Turkish in both languages.
