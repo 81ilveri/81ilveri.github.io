@@ -17,6 +17,27 @@ TÜİK (Turkish Statistical Institute), Merkezi Dağıtım Sistemi (MEDAS):
 The original export is stored unchanged in `data/raw/tuik_gdp_per_capita_2004_2025.xls`.
 Files in `data/raw/` are never modified; all cleaning happens in code.
 
+### Sector shares of GDP
+
+TÜİK MEDAS: **Bölgesel Hesaplar > Sektörlerin GSYH İçindeki Payı, 2009 bazlı**, current
+prices, A10 sectors, 81 provinces + Türkiye, 2004–2025. The original export is stored
+unchanged in `data/raw/tuik_sector_shares_2004_2025.xls`. `python src/clean_sectors.py`
+writes `data/clean/sector_shares.csv`, one row per unit, year and sector:
+
+| column           | meaning                                                                    |
+|------------------|----------------------------------------------------------------------------|
+| `province`, `plate_code`, `year` | as in `gdp_per_capita.csv`                                 |
+| `sector_code`    | A10 code: A, BTE, F, GTI, J, K, L, M_N, OTQ, RTU, plus C                   |
+| `sector_name`    | TÜİK's Turkish name; `sector_name_en`: English name                       |
+| `a10`            | `False` for C (manufacturing), which is part of BTE (industry): never add it to the others |
+| `share`          | share of the province's GDP in %, as published by TÜİK                     |
+| `share_gva`      | share of gross value added in % (the 10 A10 sectors rescaled to sum to 100) |
+
+The 10 published shares add up to 87.5–90.3, not 100, because GDP also includes net taxes
+on products, which belong to no sector. Within a year, this sum is the same for every
+province (to within 0.05), so the taxes are spread in proportion to value added. The
+script checks this, and that C never exceeds BTE.
+
 ### Province boundaries
 
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m *Admin 1 – States, Provinces*,
@@ -78,6 +99,7 @@ The cleaned CSV and the boundary file are already in the repository. To rebuild 
 
 ```bash
 python src/clean_gdp.py          # TÜİK .xls -> data/clean/gdp_per_capita.csv
+python src/clean_sectors.py      # TÜİK .xls -> data/clean/sector_shares.csv
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
 ```
 
@@ -142,3 +164,10 @@ value removes inflation and national growth. The analysis lives in
 - **Caveats (also shown in the app):** provinces are not weighted by population; the
   data are nominal GDP relative to the national average; the measures describe
   patterns, not causes.
+- **Is it a price effect? (preliminary):** in 2022–2025, could the catch-up come from
+  farm prices raising agricultural provinces' nominal GDP? Average annual growth of the
+  index is regressed on (a) ln(starting index), (b) agriculture's share of GDP in the year
+  before the period, and (c) both, with HC3 errors. The same is run for 2014–2022, with the
+  2013 agriculture share. In 2022–2025, agriculture's effect on its own (b) disappears in
+  (c), while the starting index's coefficient barely changes, so in this test agriculture
+  does not explain the convergence.

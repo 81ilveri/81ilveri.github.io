@@ -32,7 +32,11 @@ import statsmodels.api as sm
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "clean" / "gdp_per_capita.csv"
+SECTOR_FILE = ROOT / "data" / "clean" / "sector_shares.csv"
 SPLIT_YEAR = 2014  # sub-periods: first year-2014 and 2014-last year
+
+# Agriculture check: (start, end, year of the agriculture share = year before start)
+AGRICULTURE_PERIODS = [(2022, 2025, 2021), (2014, 2022, 2013)]
 
 
 def load_provinces(path: Path = DATA_FILE) -> pd.DataFrame:
@@ -112,6 +116,86 @@ def all_beta_results(df: pd.DataFrame) -> list[BetaResult]:
     return [beta_convergence(df, s, e) for s, e in periods(df)]
 
 
+# --- Is it a price effect? Agriculture check (preliminary) --------------------------
+# Question: the 2022-2025 catch-up could come from agricultural provinces, whose
+# nominal GDP rises when farm prices rise (a price effect, not real convergence).
+# Test: does the agriculture share before the period predict growth, and does it
+# take over the role of the starting index (ln y_start)?
+#   (a) g = a + b1 * ln(y_start / 100)
+#   (b) g = a + b2 * agri_share
+#   (c) g = a + b1 * ln(y_start / 100) + b2 * agri_share
+# If (c) keeps b1 negative and significant while b2 is small, agriculture does
+# not explain the catch-up. All OLS with HC3 robust standard errors.
+
+def load_agriculture_share(path: Path = SECTOR_FILE) -> pd.DataFrame:
+    """Agriculture (sector A) share of GDP in %, provinces only: plate_code, year, agri_share."""
+    sec = pd.read_csv(path, dtype={"plate_code": str})
+    agri = sec[(sec["sector_code"] == "A") & (sec["plate_code"] != "TR")]
+    return agri[["plate_code", "year", "share"]].rename(columns={"share": "agri_share"})
+
+
+def national_agriculture_share(path: Path = SECTOR_FILE) -> pd.Series:
+    """Türkiye's agriculture share of GDP (%) by year."""
+    sec = pd.read_csv(path, dtype={"plate_code": str})
+    national = sec[(sec["sector_code"] == "A") & (sec["plate_code"] == "TR")]
+    return national.set_index("year")["share"]
+
+
+@dataclass
+class Coefficient:
+    estimate: float
+    ci_low: float
+    ci_high: float
+    p_value: float
+
+
+@dataclass
+class ModelResult:
+    name: str                          # "a", "b" or "c"
+    coefs: dict[str, Coefficient]      # "log_start" and/or "agri_share"
+    r2: float
+    n: int
+
+
+@dataclass
+class AgricultureCheck:
+    start: int
+    end: int
+    share_year: int
+    models: list[ModelResult]
+
+
+def _ols_hc3(y: pd.Series, X: pd.DataFrame) -> tuple[dict[str, Coefficient], float, int]:
+    model = sm.OLS(y, sm.add_constant(X)).fit(cov_type="HC3")
+    ci = model.conf_int(alpha=0.05)
+    coefs = {
+        name: Coefficient(float(model.params[name]), float(ci.loc[name, 0]),
+                          float(ci.loc[name, 1]), float(model.pvalues[name]))
+        for name in X.columns
+    }
+    return coefs, float(model.rsquared), int(model.nobs)
+
+
+def agriculture_check(df: pd.DataFrame, agri: pd.DataFrame,
+                      start: int, end: int, share_year: int) -> AgricultureCheck:
+    points = beta_convergence(df, start, end).points        # growth and log_start per province
+    shares = agri[agri["year"] == share_year].set_index("plate_code")["agri_share"]
+    points = points.assign(agri_share=points["plate_code"].map(shares))
+    if points["agri_share"].isna().any():
+        raise ValueError(f"Missing agriculture share in {share_year} for some provinces.")
+
+    specs = {"a": ["log_start"], "b": ["agri_share"], "c": ["log_start", "agri_share"]}
+    models = []
+    for name, cols in specs.items():
+        coefs, r2, n = _ols_hc3(points["growth"], points[cols])
+        models.append(ModelResult(name, coefs, r2, n))
+    return AgricultureCheck(start, end, share_year, models)
+
+
+def all_agriculture_checks(df: pd.DataFrame, agri: pd.DataFrame) -> list[AgricultureCheck]:
+    return [agriculture_check(df, agri, s, e, sy) for s, e, sy in AGRICULTURE_PERIODS]
+
+
 # --- Terminal summary -------------------------------------------------------------
 
 def main() -> None:
@@ -134,6 +218,23 @@ def main() -> None:
               f"{r.p_value:8.4f} {r.r2:6.3f} {r.lam * 100:7.2f}% {r.n:4d}")
     print("\nbeta < 0: provinces that started lower grew faster relative to Türkiye.")
     print("lambda: share of the gap to the common path closed per year.")
+
+    print("\nIs it a price effect? Growth of ln(index) per year (OLS, HC3 errors)")
+    print("  ln start = ln(start index / 100); agri = agriculture share of GDP (%) the year before")
+    print("  agri coefficient shown per 10 percentage points, in % growth per year")
+    for check in all_agriculture_checks(df, load_agriculture_share()):
+        print(f"\n  {check.start}-{check.end} (agriculture share in {check.share_year})")
+        for m in check.models:
+            parts = []
+            if "log_start" in m.coefs:
+                c = m.coefs["log_start"]
+                parts.append(f"ln start {c.estimate:+.4f} [{c.ci_low:+.4f}, {c.ci_high:+.4f}] p={c.p_value:.3f}")
+            if "agri_share" in m.coefs:
+                c = m.coefs["agri_share"]
+                k = 10 * 100   # per 10 pp, in % per year
+                parts.append(f"agri {c.estimate * k:+.2f}%/yr per 10pp "
+                             f"[{c.ci_low * k:+.2f}, {c.ci_high * k:+.2f}] p={c.p_value:.3f}")
+            print(f"    ({m.name}) " + "; ".join(parts) + f"; R2={m.r2:.2f}")
 
 
 if __name__ == "__main__":

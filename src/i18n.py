@@ -43,7 +43,7 @@ TEXTS = {
         "col_usd": "Kişi başına GSYH (ABD doları)",
         # footer
         "footer": (
-            "Veri: TÜİK, Kişi Başına GSYH (2009 bazlı), cari fiyatlarla. "
+            "Veri: TÜİK, Kişi Başına GSYH ve Sektörlerin GSYH İçindeki Payı (2009 bazlı), cari fiyatlarla. "
             "Sınırlar: Natural Earth (kamu malı)."
         ),
         # navigation
@@ -104,6 +104,51 @@ TEXTS = {
             "- **Neden değil, örüntü:** bu ölçüler iller arası farkların nasıl değiştiğini gösterir, "
             "neden değiştiğini açıklamaz."
         ),
+        # price-effect check
+        "price_heading": "Fiyat etkisi mi? Tarım payıyla kısa bir kontrol",
+        "price_preliminary": (
+            "**Ön inceleme.** Bu basit bir kontroldür, kesin bir sonuç değildir: tek bir "
+            "değişken, kısa bir dönem ve nedensellik iddiası yok."
+        ),
+        "price_explain": (
+            "Son yıllardaki yakınsama, tarım fiyatlarındaki artışın tarım ağırlıklı (ve genelde "
+            "daha düşük gelirli) illerin nominal GSYH'sini büyütmesinden kaynaklanıyor olabilir mi? "
+            "Bunu sınamak için endeksin yıllık ortalama büyümesini (a) başlangıç endeksinin "
+            "logaritmasına, (b) dönemden önceki yıl tarımın GSYH içindeki payına ve (c) ikisine "
+            "birlikte regres ediyoruz (EKK, HC3 dirençli standart hatalar). Başlangıç endeksi "
+            "eklenince tarım payının etkisi kayboluyorsa, yakınsama tarımla açıklanmıyor demektir."
+        ),
+        "model_a": "(a) Başlangıç endeksi",
+        "model_b": "(b) Tarım payı",
+        "model_c": "(c) İkisi birlikte",
+        "col_model": "Model",
+        "col_log_start": "ln(başlangıç endeksi)",
+        "col_p_log": "p (endeks)",
+        "col_agri": "Tarım payı: +10 puan → yıllık büyüme",
+        "col_p_agri": "p (tarım)",
+        "price_reading_not_explained": (
+            "**{period}:** tarım payı tek başına daha hızlı büyümeyle ilişkili görünüyor "
+            "({agri_b}, p = {p_b}), ancak başlangıç endeksi eklenince bu ilişki kayboluyor "
+            "({agri_c}, p = {p_c}). Başlangıç endeksinin katsayısı ise neredeyse değişmiyor "
+            "({beta_a} → {beta_c}). Bu testte yakınsama illerin tarım ağırlığıyla açıklanmıyor; "
+            "tarım payının tek başına görünen etkisi, tarım ağırlıklı illerin zaten daha düşük "
+            "endeksle başlamasından geliyor."
+        ),
+        "price_reading_no_pattern": (
+            "**{period}:** ne başlangıç endeksi ne de tarım payı büyümeyi açıklıyor "
+            "(R² = {r2}); bu dönemde yakınsama yok."
+        ),
+        "price_reading_mixed": (
+            "**{period}:** sonuçlar tarım payının yakınsamayı açıklayıp açıklamadığı konusunda "
+            "net değil; ayrıntılar tabloda."
+        ),
+        "price_limits": (
+            "Sınırlar: tarım payı, fiyat etkisinin yalnızca kaba bir göstergesidir; fiyat "
+            "değişimleri başka sektörler üzerinden de etkili olabilir. Üç yıllık dönem kısadır ve "
+            "2023 depremi bu döneme denk gelir. Ek bir ipucu: Türkiye genelinde tarımın GSYH payı "
+            "{year_start} yılında {share_start}, {year_end} yılında {share_end}. Tarım fiyatları "
+            "diğer fiyatlardan hızlı artsaydı bu payın yükselmesi beklenirdi."
+        ),
     },
     "en": {
         "page_title": "Turkey: GDP per capita by province",
@@ -131,7 +176,7 @@ TEXTS = {
         "col_tl": "GDP per capita (TL)",
         "col_usd": "GDP per capita (USD)",
         "footer": (
-            "Data: TÜİK, Kişi Başına GSYH (2009 bazlı), current prices. "
+            "Data: TÜİK, Kişi Başına GSYH and Sektörlerin GSYH İçindeki Payı (2009 bazlı), current prices. "
             "Boundaries: Natural Earth (public domain)."
         ),
         "nav_map": "Map",
@@ -189,6 +234,50 @@ TEXTS = {
             "the national value of the same year removes inflation and national growth.\n"
             "- **Patterns, not causes:** these measures show how gaps between provinces changed, "
             "not why they changed."
+        ),
+        "price_heading": "Is it a price effect? A quick check with agriculture's share",
+        "price_preliminary": (
+            "**Preliminary check.** This is a simple test, not a conclusion: one variable, "
+            "a short period, and no causal claim."
+        ),
+        "price_explain": (
+            "Could the recent convergence come from rising farm prices inflating the nominal GDP "
+            "of agricultural (and usually poorer) provinces? To test this, we regress the average "
+            "annual growth of the index on (a) the log of the starting index, (b) agriculture's "
+            "share of GDP in the year before the period, and (c) both together (OLS, HC3 robust "
+            "standard errors). If agriculture's effect disappears once the starting index is "
+            "included, agriculture does not explain the convergence."
+        ),
+        "model_a": "(a) Starting index",
+        "model_b": "(b) Agriculture share",
+        "model_c": "(c) Both",
+        "col_model": "Model",
+        "col_log_start": "ln(starting index)",
+        "col_p_log": "p (index)",
+        "col_agri": "Agriculture share: +10 pp → annual growth",
+        "col_p_agri": "p (agriculture)",
+        "price_reading_not_explained": (
+            "**{period}:** on its own, a higher agriculture share goes with faster growth "
+            "({agri_b}, p = {p_b}), but this disappears once the starting index is included "
+            "({agri_c}, p = {p_c}). The starting index's coefficient hardly changes "
+            "({beta_a} → {beta_c}). In this test, convergence is not explained by how "
+            "agricultural a province is; agriculture's apparent effect on its own comes from "
+            "agricultural provinces starting with a lower index."
+        ),
+        "price_reading_no_pattern": (
+            "**{period}:** neither the starting index nor the agriculture share explains growth "
+            "(R² = {r2}); there is no convergence in this period."
+        ),
+        "price_reading_mixed": (
+            "**{period}:** the results do not clearly show whether agriculture explains the "
+            "convergence; see the table for details."
+        ),
+        "price_limits": (
+            "Limits: agriculture's share is only a rough proxy for a price effect; price changes "
+            "can also work through other sectors. Three years is a short period, and it includes "
+            "the 2023 earthquake. One more hint: agriculture's share of Türkiye's GDP was "
+            "{share_start} in {year_start} and {share_end} in {year_end}. If farm prices had "
+            "risen faster than other prices, this share would be expected to rise."
         ),
     },
 }
