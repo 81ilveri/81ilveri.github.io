@@ -45,7 +45,7 @@ def sigma_figure(sigma: pd.DataFrame, lang: str) -> go.Figure:
     return fig
 
 
-def beta_figure(result: BetaResult, lang: str) -> go.Figure:
+def beta_figure(result: BetaResult, lang: str, series: str = "nominal") -> go.Figure:
     """Scatter of start index (log x axis) vs average annual growth, with the OLS line.
 
     The regression uses ln(start index); plotting the original index on a log axis
@@ -83,7 +83,8 @@ def beta_figure(result: BetaResult, lang: str) -> go.Figure:
     fig.add_hline(y=0, line=dict(color=GREY, width=1, dash="dot"))
 
     _base_layout(fig, lang, height=460)
-    fig.update_xaxes(type="log", title=t(lang, "beta_x", year=result.start),
+    x_title = t(lang, "beta_x" if series == "nominal" else "beta_x_real", year=result.start)
+    fig.update_xaxes(type="log", title=x_title,
                      tickvals=[25, 50, 100, 200], ticktext=["25", "50", "100", "200"])
     fig.update_yaxes(title=t(lang, "beta_y"))
     return fig

@@ -53,7 +53,8 @@ TEXTS = {
         "conv_title": "İller arası yakınsama",
         "conv_intro": (
             "İllerin kişi başına GSYH'si, Türkiye ortalamasına göre (Türkiye = 100) "
-            "zaman içinde birbirine yaklaşıyor mu? İki klasik ölçüyle bakıyoruz."
+            "zaman içinde birbirine yaklaşıyor mu? İki klasik ölçüyle, hem nominal (cari fiyatlar) "
+            "hem reel (zincirlenmiş hacim) seriyle bakıyoruz."
         ),
         "sigma_heading": "Sigma yakınsaması: iller arasındaki fark daralıyor mu?",
         "sigma_explain": (
@@ -76,7 +77,8 @@ TEXTS = {
             "düşük başlayan iller Türkiye ortalamasına göre daha hızlı büyümüş demektir."
         ),
         "beta_period_label": "Grafikteki dönem",
-        "beta_x": "Endeks, {year} (Türkiye = 100, logaritmik ölçek)",
+        "beta_x": "Nominal endeks, {year} (Türkiye = 100, logaritmik ölçek)",
+        "beta_x_real": "Reel endeks, {year} (Türkiye = 100, logaritmik ölçek)",
         "beta_y": "Endeksin yıllık ortalama büyümesi (%, log)",
         "beta_fit": "Regresyon doğrusu",
         "beta_provinces": "İller",
@@ -99,21 +101,22 @@ TEXTS = {
         "notes_heading": "Okurken dikkat",
         "notes": (
             "- **Nüfusa göre ağırlıklandırılmamıştır:** her il, nüfusundan bağımsız olarak aynı ağırlıkta sayılır.\n"
-            "- **Göreli nominal GSYH:** veriler cari fiyatlarladır; her il o yılın Türkiye değerine "
-            "bölündüğü için enflasyon ve ülke geneli büyüme ortadan kalkar.\n"
+            "- **Türkiye'ye göre:** nominal seri cari fiyatlarla, reel seri zincirlenmiş hacimle "
+            "(2009 fiyatları); ikisinde de her il o yılın Türkiye değerine bölünür, böylece ülke geneli "
+            "enflasyon ve büyüme ortadan kalkar.\n"
             "- **Neden değil, örüntü:** bu ölçüler iller arası farkların nasıl değiştiğini gösterir, "
             "neden değiştiğini açıklamaz."
         ),
         # price-effect check
-        "price_heading": "Fiyat etkisi mi? Tarım payıyla kısa bir kontrol",
+        "price_heading": "Fiyat etkisi mi? İki kontrol",
         "price_preliminary": (
             "**Ön inceleme.** Bu basit bir kontroldür, kesin bir sonuç değildir: tek bir "
             "değişken, kısa bir dönem ve nedensellik iddiası yok."
         ),
         "price_explain": (
-            "Son yıllardaki yakınsama, tarım fiyatlarındaki artışın tarım ağırlıklı (ve genelde "
-            "daha düşük gelirli) illerin nominal GSYH'sini büyütmesinden kaynaklanıyor olabilir mi? "
-            "Bunu sınamak için endeksin yıllık ortalama büyümesini (a) başlangıç endeksinin "
+            "Tarım fiyatları yükseldiyse, tarım ağırlıklı (ve genelde daha düşük gelirli) illerin "
+            "nominal GSYH'si hacim artmadan büyümüş olabilir. Bunu sınamak için nominal endeksin "
+            "yıllık ortalama büyümesini (a) başlangıç endeksinin "
             "logaritmasına, (b) dönemden önceki yıl tarımın GSYH içindeki payına ve (c) ikisine "
             "birlikte regres ediyoruz (EKK, HC3 dirençli standart hatalar). Başlangıç endeksi "
             "eklenince tarım payının etkisi kayboluyorsa, yakınsama tarımla açıklanmıyor demektir."
@@ -148,6 +151,117 @@ TEXTS = {
             "2023 depremi bu döneme denk gelir. Ek bir ipucu: Türkiye genelinde tarımın GSYH payı "
             "{year_start} yılında {share_start}, {year_end} yılında {share_end}. Tarım fiyatları "
             "diğer fiyatlardan hızlı artsaydı bu payın yükselmesi beklenirdi."
+        ),
+        # nominal / real switch
+        "series_label": "Seri",
+        "series_nominal": "Nominal (cari fiyatlar)",
+        "series_real": "Reel (zincirlenmiş hacim, 2009 fiyatları)",
+        "series_note": "Seçim, aşağıdaki sigma ve beta bölümlerini değiştirir. Harita nominal seriyi gösterir.",
+        # nominal vs real section
+        "nr_heading": "Nominal ve reel: neden farklı?",
+        "nr_explain": (
+            "Nominal endeks iki nedenle değişir: ilin üretim hacmi Türkiye'ye göre değişir, ya da "
+            "ilin fiyatları (GSYH deflatörü) Türkiye'ye göre değişir. Reel endeks yalnızca birincisini "
+            "gösterir; aradaki fark göreli fiyat etkisidir. 2009 referans yılı olduğu için iki endeks "
+            "o yıl birbirine eşittir."
+        ),
+        "nr_sigma": (
+            "Log endeksin standart sapması, {start}–{end}: nominal {nom_start} → {nom_end} "
+            "({nom_change}), reel {real_start} → {real_end} ({real_change})."
+        ),
+        "col_beta_nominal": "β (nominal)",
+        "col_p_nominal": "p (nominal)",
+        "col_beta_real": "β (reel)",
+        "col_p_real": "p (reel)",
+        "col_lambda_nominal": "λ (nominal)",
+        "col_lambda_real": "λ (reel)",
+        "nr_reading_hidden": (
+            "**{period}:** nominal seride yakınsama yok (β = {nom}, p = {p_nom}), reel seride var "
+            "(β = {real}, p = {p_real}). Göreli fiyatlar bu dönemde düşük gelirli illerin aleyhine "
+            "değişmiş ve hacimdeki yakınlaşmayı nominal rakamlarda gizlemiş."
+        ),
+        "nr_reading_weaker": (
+            "**{period}:** yakınsama reel seride de var ama daha zayıf (β {nom} → {real}); nominal "
+            "eğimin yaklaşık {kept} kadarı hacimde de görülüyor, kalanı göreli fiyatlardan geliyor."
+        ),
+        "nr_reading_stronger": (
+            "**{period}:** reel yakınsama nominal kadar ya da daha güçlü (β {nom} → {real}); göreli "
+            "fiyatlar yakınsamayı büyütmemiş."
+        ),
+        "nr_reading_price_only": (
+            "**{period}:** nominal seride yakınsama var (β = {nom}), reel seride yok (β = {real}, "
+            "p = {p_real}); nominal yakınsama büyük ölçüde göreli fiyatlardan geliyor."
+        ),
+        "nr_reading_none": "**{period}:** iki seride de anlamlı yakınsama yok.",
+        "nr_caveats": (
+            "- **Zincirlenmiş hacim toplanabilir değildir:** 81 ilin reel GSYH'lerinin toplamı "
+            "Türkiye rakamını tam tutmaz (fark en fazla {chain_gap}). Reel endeks her ili, "
+            "Türkiye'nin kendi zincirlenmiş rakamına böler.\n"
+            "- **Nüfus türetilmiştir:** TÜİK'in kendi rakamlarından hesaplanır (toplam GSYH ÷ kişi "
+            "başına GSYH); resmî bir nüfus serisi değildir. 81 ilin toplamı her yıl Türkiye rakamını "
+            "tutuyor (en büyük fark {pop_gap}).\n"
+            "- **Reel seri tahmine dayanır:** illerin fiyat ve hacim ayrıştırması TÜİK'in bölgesel "
+            "tahminleridir; özellikle tek bir büyük sanayi kuruluşuna bağlı illerde (ör. rafineri) "
+            "nominal ve reel seri çok farklılaşabilir."
+        ),
+        # population and migration
+        "mig_heading": "Nüfus ve göç: kişi başına yakınsamanın ne kadarı nüfustan?",
+        "mig_explain": (
+            "Kişi başına endeks = ilin GSYH payı ÷ nüfus payı. Bu yüzden aynı başlangıç düzeyine "
+            "göre β(kişi başına) = β(GSYH payı) − β(nüfus payı). β(nüfus payı) pozitifse, zengin "
+            "iller nüfus payı kazanmıştır; bu, tek başına kişi başına gelirleri yakınlaştırır. "
+            "Nüfus payı hem göçle hem de doğum oranı farklarıyla değişir; düşük gelirli illerde "
+            "doğum oranı genelde daha yüksek olduğundan, pozitif β zengin illere doğru göçe işaret "
+            "eder, ama bu veri ikisini ayıramaz. Tablo reel seri içindir."
+        ),
+        "col_beta_pop": "β (nüfus payı)",
+        "col_beta_pc": "β (kişi başına)",
+        "col_beta_gdp": "β (GSYH payı)",
+        "col_migration": "Nüfustan gelen pay",
+        "mig_reading": (
+            "**{period}:** zengin illerin nüfus payı artmış (β = {beta_pop}, p = {p}). Reel kişi "
+            "başına yakınsamanın yaklaşık {part} kadarı bu nüfus kaymasından geliyor; yani "
+            "yakınsamanın önemli bir kısmı, düşük gelirli illerin üretiminin daha hızlı artmasından "
+            "değil, nüfusun göreli olarak zengin illerde daha hızlı artmasından kaynaklanıyor."
+        ),
+        "mig_reading_none": (
+            "**{period}:** nüfus payının değişimi ile başlangıç düzeyi arasında anlamlı bir ilişki yok."
+        ),
+        # price-effect section, two tests
+        "price_intro": (
+            "Son yıllardaki yakınsama gerçek bir yakınlaşma mı, yoksa fiyat hareketlerinin bir "
+            "yansıması mı? İki test, soruya iki farklı açıdan bakıyor."
+        ),
+        "price_test1_heading": "Test 1: Tarım payı",
+        "price_test2_heading": "Test 2: Nominal ve reel karşılaştırması",
+        "price_test2_weaker": (
+            "Fiyat etkisinin daha doğrudan testi budur: göreli fiyatları tamamen dışarıda bırakan reel "
+            "seride ne kalıyor? {period} için nominal β = {nom}, reel β = {real} (p = {p_real}). "
+            "Nominal yakınsamanın yaklaşık {kept} kadarı hacimde de görülüyor; yaklaşık {price} "
+            "kadarı göreli fiyatlardan geliyor."
+        ),
+        "price_test2_none": (
+            "Fiyat etkisinin daha doğrudan testi budur. {period} için nominal β = {nom}, reel "
+            "β = {real} (p = {p_real}): reel seride anlamlı yakınsama kalmıyor, yani nominal "
+            "yakınsama büyük ölçüde göreli fiyatlardan geliyor."
+        ),
+        "price_test2_stronger": (
+            "Fiyat etkisinin daha doğrudan testi budur. {period} için nominal β = {nom}, reel "
+            "β = {real}: reel yakınsama en az nominal kadar güçlü, göreli fiyatlar yakınsamayı "
+            "büyütmemiş."
+        ),
+        "price_together_heading": "İkisi birlikte",
+        "price_together": (
+            "Tarım testi, {period} yakınsamasının tarım ağırlıklı illerle açıklanmadığını gösteriyor. "
+            "Nominal–reel karşılaştırması ise göreli fiyatların bu yakınsamanın bir kısmını "
+            "(yaklaşık {price}) açıkladığını, büyük kısmının hacimde de görüldüğünü gösteriyor. "
+            "İkisi çelişmiyor: bir fiyat etkisi var, ama tarım payıyla yakalanan bir kanaldan geçmiyor "
+            "gibi görünüyor. İkisi de kesin değil: reel seri TÜİK'in bölgesel fiyat tahminlerine "
+            "dayanıyor, dönem yalnızca üç yıl ve 2023 depremini içeriyor."
+        ),
+        "price_together_generic": (
+            "İki testi birlikte okuyun: tarım testi yalnızca tek bir kanalı sınar, nominal–reel "
+            "karşılaştırması ise tüm göreli fiyat etkisini ölçer. İkisi de kesin değil."
         ),
     },
     "en": {
@@ -184,7 +298,8 @@ TEXTS = {
         "conv_title": "Convergence across provinces",
         "conv_intro": (
             "Are provinces' GDP per capita levels, relative to the national average "
-            "(Türkiye = 100), getting closer over time? Two classic measures."
+            "(Türkiye = 100), getting closer over time? Two classic measures, for both the nominal "
+            "(current prices) and the real (chained volume) series."
         ),
         "sigma_heading": "Sigma convergence: is the gap between provinces shrinking?",
         "sigma_explain": (
@@ -207,7 +322,8 @@ TEXTS = {
             "provinces that started lower grew faster relative to the national average."
         ),
         "beta_period_label": "Period shown in the chart",
-        "beta_x": "Index in {year} (Türkiye = 100, log scale)",
+        "beta_x": "Nominal index in {year} (Türkiye = 100, log scale)",
+        "beta_x_real": "Real index in {year} (Türkiye = 100, log scale)",
         "beta_y": "Average annual growth of the index (%, log)",
         "beta_fit": "Fitted line",
         "beta_provinces": "Provinces",
@@ -230,20 +346,21 @@ TEXTS = {
         "notes_heading": "Reading notes",
         "notes": (
             "- **Not weighted by population:** every province counts the same, whatever its size.\n"
-            "- **Relative nominal GDP:** the data are in current prices; dividing each province by "
-            "the national value of the same year removes inflation and national growth.\n"
+            "- **Relative to Türkiye:** the nominal series is in current prices, the real series in "
+            "chained volume (2009 prices); in both, each province is divided by the national value "
+            "of the same year, which removes national inflation and growth.\n"
             "- **Patterns, not causes:** these measures show how gaps between provinces changed, "
             "not why they changed."
         ),
-        "price_heading": "Is it a price effect? A quick check with agriculture's share",
+        "price_heading": "Is it a price effect? Two checks",
         "price_preliminary": (
             "**Preliminary check.** This is a simple test, not a conclusion: one variable, "
             "a short period, and no causal claim."
         ),
         "price_explain": (
-            "Could the recent convergence come from rising farm prices inflating the nominal GDP "
-            "of agricultural (and usually poorer) provinces? To test this, we regress the average "
-            "annual growth of the index on (a) the log of the starting index, (b) agriculture's "
+            "If farm prices rose, the nominal GDP of agricultural (and usually poorer) provinces "
+            "could have grown without any more output. To test this, we regress the average annual "
+            "growth of the nominal index on (a) the log of the starting index, (b) agriculture's "
             "share of GDP in the year before the period, and (c) both together (OLS, HC3 robust "
             "standard errors). If agriculture's effect disappears once the starting index is "
             "included, agriculture does not explain the convergence."
@@ -279,6 +396,116 @@ TEXTS = {
             "{share_start} in {year_start} and {share_end} in {year_end}. If farm prices had "
             "risen faster than other prices, this share would be expected to rise."
         ),
+        "series_label": "Series",
+        "series_nominal": "Nominal (current prices)",
+        "series_real": "Real (chained volume, 2009 prices)",
+        "series_note": "The choice changes the sigma and beta sections below. The map shows the nominal series.",
+        "nr_heading": "Nominal vs real: why do they differ?",
+        "nr_explain": (
+            "The nominal index changes for two reasons: the province's output volume changes "
+            "relative to Türkiye, or its prices (GDP deflator) change relative to Türkiye. The real "
+            "index shows only the first; the difference is the relative price effect. Because 2009 "
+            "is the reference year, the two indices are equal in that year."
+        ),
+        "nr_sigma": (
+            "Standard deviation of the log index, {start}–{end}: nominal {nom_start} → {nom_end} "
+            "({nom_change}), real {real_start} → {real_end} ({real_change})."
+        ),
+        "col_beta_nominal": "β (nominal)",
+        "col_p_nominal": "p (nominal)",
+        "col_beta_real": "β (real)",
+        "col_p_real": "p (real)",
+        "col_lambda_nominal": "λ (nominal)",
+        "col_lambda_real": "λ (real)",
+        "nr_reading_hidden": (
+            "**{period}:** no convergence in the nominal series (β = {nom}, p = {p_nom}), but there "
+            "is in the real series (β = {real}, p = {p_real}). Relative prices moved against the "
+            "poorer provinces in this period and hid the catch-up in volume in the nominal figures."
+        ),
+        "nr_reading_weaker": (
+            "**{period}:** convergence is also there in the real series, but weaker (β {nom} → "
+            "{real}); about {kept} of the nominal slope also shows up in volume, the rest comes "
+            "from relative prices."
+        ),
+        "nr_reading_stronger": (
+            "**{period}:** real convergence is as strong as nominal or stronger (β {nom} → {real}); "
+            "relative prices did not inflate the convergence."
+        ),
+        "nr_reading_price_only": (
+            "**{period}:** convergence in the nominal series (β = {nom}) but not in the real series "
+            "(β = {real}, p = {p_real}); the nominal convergence comes largely from relative prices."
+        ),
+        "nr_reading_none": "**{period}:** no significant convergence in either series.",
+        "nr_caveats": (
+            "- **Chained volumes are not additive:** the 81 provinces' real GDP does not add up "
+            "exactly to the Türkiye figure (gap up to {chain_gap}). The real index divides each "
+            "province by Türkiye's own chained figure.\n"
+            "- **Population is derived:** it is computed from TÜİK's own figures (total GDP ÷ GDP "
+            "per capita), not taken from an official population series. The 81 provinces add up to "
+            "the Türkiye figure every year (largest gap {pop_gap}).\n"
+            "- **The real series rests on estimates:** the split of each province's GDP into prices "
+            "and volume is TÜİK's regional estimate; in provinces dominated by one large plant "
+            "(e.g. a refinery) nominal and real can differ a lot."
+        ),
+        "mig_heading": "Population and migration: how much of per-capita convergence is population?",
+        "mig_explain": (
+            "The per-capita index = the province's GDP share ÷ its population share. So, for the same "
+            "starting level, β(per capita) = β(GDP share) − β(population share). A positive "
+            "β(population share) means richer provinces gained population share, which on its own "
+            "brings per-capita incomes closer. Population share changes through both migration and "
+            "differences in birth rates; since poorer provinces tend to have higher birth rates, a "
+            "positive β points to migration toward richer provinces, but this data cannot separate "
+            "the two. The table uses the real series."
+        ),
+        "col_beta_pop": "β (population share)",
+        "col_beta_pc": "β (per capita)",
+        "col_beta_gdp": "β (GDP share)",
+        "col_migration": "Part from population",
+        "mig_reading": (
+            "**{period}:** richer provinces gained population share (β = {beta_pop}, p = {p}). About "
+            "{part} of the real per-capita convergence comes from this shift in population; much of "
+            "the convergence comes not from poorer provinces' output growing faster, but from "
+            "population growing faster in richer provinces."
+        ),
+        "mig_reading_none": (
+            "**{period}:** no significant link between population-share growth and the starting level."
+        ),
+        "price_intro": (
+            "Is the recent convergence a real catch-up, or a reflection of price movements? Two "
+            "tests look at the question from two angles."
+        ),
+        "price_test1_heading": "Test 1: Agriculture share",
+        "price_test2_heading": "Test 2: Nominal vs real",
+        "price_test2_weaker": (
+            "This is the more direct test of a price effect: what is left in the real series, which "
+            "removes relative prices entirely? For {period}, nominal β = {nom}, real β = {real} "
+            "(p = {p_real}). About {kept} of the nominal convergence also shows up in volume; about "
+            "{price} comes from relative prices."
+        ),
+        "price_test2_none": (
+            "This is the more direct test of a price effect. For {period}, nominal β = {nom}, real "
+            "β = {real} (p = {p_real}): no significant convergence is left in the real series, so the "
+            "nominal convergence comes largely from relative prices."
+        ),
+        "price_test2_stronger": (
+            "This is the more direct test of a price effect. For {period}, nominal β = {nom}, real "
+            "β = {real}: real convergence is at least as strong as nominal, so relative prices did "
+            "not inflate it."
+        ),
+        "price_together_heading": "Taken together",
+        "price_together": (
+            "The agriculture test shows that the {period} convergence is not explained by how "
+            "agricultural a province is. The nominal–real comparison shows that relative prices "
+            "account for part of it (about {price}), while most of it also shows up in volume. The "
+            "two fit together: there is a price effect, but it does not seem to run through the "
+            "channel the agriculture share captures. Neither is conclusive: the real series rests "
+            "on TÜİK's regional price estimates, and the period is only three years and includes "
+            "the 2023 earthquake."
+        ),
+        "price_together_generic": (
+            "Read the two tests together: the agriculture test checks only one channel, while the "
+            "nominal–real comparison measures the whole relative price effect. Neither is conclusive."
+        ),
     },
 }
 
@@ -286,7 +513,10 @@ TEXTS = {
 def t(lang: str, key: str, **values) -> str:
     """Return the text for `key` in `lang`, filling in {placeholders} if given."""
     text = TEXTS[lang][key]
-    return text.format(**values) if values else text
+    if not values:
+        return text
+    # format_p_value gives "< 0.001" for tiny p-values; "p = < 0.001" would read oddly
+    return text.format(**values).replace("p = <", "p <")
 
 
 def format_number(value: float, lang: str, decimals: int = 0) -> str:

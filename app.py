@@ -61,7 +61,7 @@ def map_page() -> None:
 
 
 def convergence_page() -> None:
-    convergence_view.render(df, lang)
+    convergence_view.render(lang)   # loads its own data (nominal + real)
 
 
 pages = {

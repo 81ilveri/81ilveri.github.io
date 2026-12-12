@@ -3,8 +3,8 @@
 An interactive map comparing Turkey's 81 provinces: regional inequality,
 convergence over time, and a development index whose weights the user chooses.
 
-**Status:** data cleaning and a first interactive map of GDP per capita are done.
-The analysis (inequality, convergence, development index) comes next.
+**Status:** the map of GDP per capita and the convergence page (nominal and real) are done.
+The development index comes next.
 
 ## Data sources
 
@@ -37,6 +37,43 @@ The 10 published shares add up to 87.5–90.3, not 100, because GDP also include
 on products, which belong to no sector. Within a year, this sum is the same for every
 province (to within 0.05), so the taxes are spread in proportion to value added. The
 script checks this, and that C never exceeds BTE.
+
+### Total GDP and GDP volume index
+
+TÜİK MEDAS: **Bölgesel Hesaplar, 2009 bazlı**, 81 provinces + Türkiye, 2004–2025:
+
+- `data/raw/tuik_gdp_total_2004_2025.xls`: GDP in thousand TL, at current prices and in
+  chained volume (2009 reference year), for B1G (gross value added), B1GQ (GDP) and
+  D21X31 (net taxes on products).
+- `data/raw/tuik_gdp_volume_index_2004_2025.xls`: the GDP volume index (2009 = 100, chained).
+
+`python src/clean_gdp_volume.py` keeps the B1GQ (GDP) rows and writes:
+
+| file / column | meaning |
+|---------------|---------|
+| `gdp_total.csv`: `gdp_current_thousand_tl` | GDP, thousand TL, current prices |
+| `gdp_total.csv`: `gdp_chained_thousand_tl` | GDP, thousand TL, chained volume (2009 prices) |
+| `gdp_volume_index.csv`: `gdp_volume_index` | volume index, 2009 = 100 |
+
+Both have `province`, `plate_code`, `year` as in `gdp_per_capita.csv`. The script finds the
+blocks by their labels and stops with an error unless: B1G + D21X31 = B1GQ at current prices;
+the 81 provinces add up to Türkiye at current prices; chained volume equals current prices in
+2009 (the reference year); and the index file matches the chained levels (to rounding).
+Chained volumes are **not additive**: the 81 provinces' chained GDP differs from Türkiye's by
+up to 0.26% (largest in 2023). This is expected and only reported.
+
+`python src/build_real_gdp.py` then writes `data/clean/gdp_real_per_capita.csv`:
+
+| column | meaning |
+|--------|---------|
+| `population` | derived: GDP at current prices ÷ GDP per capita at current prices |
+| `gdp_pc_real_tl` | chained-volume GDP ÷ population (TL at 2009 prices) |
+| `gdp_pc_real_rel_tr` | real GDP per capita ÷ Türkiye's in the same year × 100 |
+| `gdp_pc_rel_tr` | the nominal index, copied from `gdp_per_capita.csv` |
+
+Population is not an official series here: it is derived from TÜİK's own two figures. The
+script checks that the 81 derived populations add up to Türkiye's every year (largest gap
+0.005%, in 2004) and that the real and nominal indices are equal in 2009.
 
 ### Province boundaries
 
@@ -100,6 +137,8 @@ The cleaned CSV and the boundary file are already in the repository. To rebuild 
 ```bash
 python src/clean_gdp.py          # TÜİK .xls -> data/clean/gdp_per_capita.csv
 python src/clean_sectors.py      # TÜİK .xls -> data/clean/sector_shares.csv
+python src/clean_gdp_volume.py   # TÜİK .xls -> data/clean/gdp_total.csv, gdp_volume_index.csv
+python src/build_real_gdp.py     # -> data/clean/gdp_real_per_capita.csv (run after the two above)
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
 ```
 
@@ -135,6 +174,9 @@ if any province-year is missing, non-positive or duplicated.
   All visible text, including map labels and hover text, switches language. Numbers follow the
   language: `1.142.649` and `159,9` in Turkish, `1,142,649` and `159.9` in English.
   Province names stay in Turkish in both languages.
+- Hover shows the province name, the index, and GDP per capita in TL and USD.
+- Tables of the 5 highest and 5 lowest provinces, with their own year selector
+  (Plotly's slider runs in the browser, so the Python tables cannot follow it).
 
 ### Adding or changing text
 
@@ -142,16 +184,19 @@ All user-facing text lives in `src/i18n.py`, in one dictionary per language.
 To add text for a new feature, add the same key to both dictionaries and use
 `t(lang, "key")` in the code. Run `python -m src.i18n` to check that both
 languages have the same keys.
-- Hover shows the province name, the index, and GDP per capita in TL and USD.
-- Tables of the 5 highest and 5 lowest provinces, with their own year selector
-  (Plotly's slider runs in the browser, so the Python tables cannot follow it).
 
 ## Convergence page (Yakınsama)
 
-The second page asks whether provinces are getting closer to each other over time.
-It uses `gdp_pc_rel_tr` (Türkiye = 100) for the 81 provinces. Dividing by the national
-value removes inflation and national growth. The analysis lives in
-`src/convergence.py`, without any Streamlit code, so it can be run and tested on its own.
+The second page asks whether provinces are getting closer to each other over time, for the
+81 provinces, relative to Türkiye (= 100). A switch chooses the series:
+
+- **Nominal** (`gdp_pc_rel_tr`, current prices): relative to Türkiye, so national inflation
+  and growth drop out, but differences in *price* movements between provinces remain.
+- **Real** (`gdp_pc_real_rel_tr`, chained volume): removes the province's own price changes
+  too, leaving only relative output volume. The two are equal in 2009.
+
+The analysis lives in `src/convergence.py`, without any Streamlit code, so it can be run and
+tested on its own (`python -m src.convergence` prints everything below for both series).
 
 - **Sigma convergence:** for each year, the standard deviation of ln(index) across
   provinces and the coefficient of variation (sd ÷ mean). A falling line means
@@ -159,15 +204,35 @@ value removes inflation and national growth. The analysis lives in
 - **Beta convergence:** average annual log growth of the index over a period,
   regressed on ln(start index / 100). OLS with heteroskedasticity-robust (HC3) standard
   errors, via statsmodels. β < 0 means provinces that started lower grew faster.
-  Implied convergence speed: λ = −ln(1 + β·T) / T. Run for 2004–2025,
-  2004–2014 and 2014–2025.
-- **Caveats (also shown in the app):** provinces are not weighted by population; the
-  data are nominal GDP relative to the national average; the measures describe
+  Implied convergence speed: λ = −ln(1 + β·T) / T. Run for 2004–2025, 2004–2014,
+  2014–2022 and 2022–2025.
+- **Nominal vs real:** both series side by side, with a sentence per period chosen from the
+  results (e.g. convergence weaker in real terms, or visible only in real terms).
+
+  | Period | β nominal | p | β real | p |
+  |---|---|---|---|---|
+  | 2004–2025 | −0.0158 | <0.001 | −0.0142 | <0.001 |
+  | 2004–2014 | −0.0152 | <0.001 | −0.0116 | <0.001 |
+  | 2014–2022 | −0.0004 | 0.909 | −0.0101 | 0.001 |
+  | 2022–2025 | −0.0810 | <0.001 | −0.0560 | <0.001 |
+
+- **Population and migration:** the per-capita index is GDP share ÷ population share, so
+  with the same regressor β(per capita) = β(GDP share) − β(population share) exactly (OLS is
+  linear). Population-share growth is regressed on ln(start real index); a positive β means
+  richer provinces gained population share. Over 2004–2025, β = +0.0078 (p = 0.004): about
+  55% of the real per-capita convergence comes from this shift. Population shares change
+  through both migration and birth rates, and this data cannot separate the two.
+- **Is it a price effect? (preliminary):** two tests for 2022–2025.
+  1. *Agriculture share* (nominal series): growth is regressed on (a) ln(starting index),
+     (b) agriculture's share of GDP in the year before the period, and (c) both, with HC3
+     errors (also for 2014–2022 with the 2013 share). Agriculture's effect in (b)
+     disappears in (c), while the starting index's coefficient barely changes: agriculture
+     does not explain the catch-up.
+  2. *Nominal vs real*, the more direct test: about 69% of the nominal slope remains in the
+     real series, about 31% comes from relative prices. So there is a price effect, but not
+     through the channel the agriculture share captures. Neither test is conclusive.
+- **Caveats (also shown in the app):** provinces are not weighted by population; chained
+  volumes are not additive across provinces; population is derived from TÜİK's own figures;
+  the real series rests on TÜİK's regional price estimates (single large plants, e.g. the
+  Kırıkkale refinery, can make nominal and real differ a lot); the measures describe
   patterns, not causes.
-- **Is it a price effect? (preliminary):** in 2022–2025, could the catch-up come from
-  farm prices raising agricultural provinces' nominal GDP? Average annual growth of the
-  index is regressed on (a) ln(starting index), (b) agriculture's share of GDP in the year
-  before the period, and (c) both, with HC3 errors. The same is run for 2014–2022, with the
-  2013 agriculture share. In 2022–2025, agriculture's effect on its own (b) disappears in
-  (c), while the starting index's coefficient barely changes, so in this test agriculture
-  does not explain the convergence.
