@@ -405,8 +405,7 @@ function renderBars() {
 function renderHealthCompare(a, b) {
   const lang = state.lang;
   const key = state.health;
-  $("health-def").innerHTML = escapeHtml(t(lang, "health_def"))
-    + (key === "beds" ? ` ${escapeHtml(t(lang, "health_def_beds"))}` : "");
+  $("health-def").textContent = t(lang, key === "beds" ? "health_def_beds" : "health_def");
   const [hi, lo] = hval(a.plate) >= hval(b.plate) ? [a, b] : [b, a];
   for (const [id, p] of [["cmp-hi", hi], ["cmp-lo", lo]]) {
     const box = $(id);
