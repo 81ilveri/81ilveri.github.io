@@ -222,15 +222,11 @@ tested on its own (`python -m src.convergence` prints everything below for both 
   richer provinces gained population share. Over 2004–2025, β = +0.0078 (p = 0.004): about
   55% of the real per-capita convergence comes from this shift. Population shares change
   through both migration and birth rates, and this data cannot separate the two.
-- **Is it a price effect? (preliminary):** two tests for 2022–2025.
-  1. *Agriculture share* (nominal series): growth is regressed on (a) ln(starting index),
-     (b) agriculture's share of GDP in the year before the period, and (c) both, with HC3
-     errors (also for 2014–2022 with the 2013 share). Agriculture's effect in (b)
-     disappears in (c), while the starting index's coefficient barely changes: agriculture
-     does not explain the catch-up.
-  2. *Nominal vs real*, the more direct test: about 69% of the nominal slope remains in the
-     real series, about 31% comes from relative prices. So there is a price effect, but not
-     through the channel the agriculture share captures. Neither test is conclusive.
+- **Is it a price effect? (preliminary):** for 2022–2025, the page compares nominal and
+  real β: about 69% of the nominal slope remains in the real series, and about 31% comes
+  from relative prices. So there is a price effect, but the convergence is not only prices.
+  Agriculture's share of GDP was also tested (`python -m src.convergence` prints it) and did
+  not explain the 2022–2025 catch-up.
 - **Caveats (also shown in the app):** provinces are not weighted by population; chained
   volumes are not additive across provinces; population is derived from TÜİK's own figures;
   the real series rests on TÜİK's regional price estimates (single large plants, e.g. the

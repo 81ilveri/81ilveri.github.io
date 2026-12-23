@@ -1,4 +1,4 @@
-"""Page 2: convergence, nominal and real, population, and the price-effect checks.
+"""Page 2: convergence, nominal and real, population, and the price-effect check.
 
 The analysis itself is in src/convergence.py; this file only lays out the page.
 Sentences that describe results are picked from the numbers (p-values, signs),
@@ -10,16 +10,12 @@ import streamlit as st
 
 from src.convergence import (
     SERIES,
-    AgricultureCheck,
     BetaResult,
     PopulationResult,
-    all_agriculture_checks,
     all_beta_results,
     all_population_checks,
     data_gaps,
-    load_agriculture_share,
     load_provinces,
-    national_agriculture_share,
     sigma_convergence,
 )
 from src.convergence_figures import beta_figure, sigma_figure
@@ -39,8 +35,6 @@ def compute() -> dict:
         "sigma": {name: sigma_convergence(df, col) for name, col in SERIES.items()},
         "beta": {name: all_beta_results(df, col) for name, col in SERIES.items()},
         "population": all_population_checks(df, SERIES["real"]),
-        "agriculture": all_agriculture_checks(df, load_agriculture_share()),
-        "national_agri": national_agriculture_share(),
         "gaps": data_gaps(),
     }
 
@@ -202,93 +196,27 @@ def migration_section(checks: list[PopulationResult], lang: str) -> None:
 
 # --- Is it a price effect? -------------------------------------------------------------------
 
-def _coef(model, name):
-    return model.coefs.get(name)
-
-
-def agriculture_table(checks: list[AgricultureCheck], lang: str) -> pd.DataFrame:
-    """One row per period and model; empty cells where a variable is not in the model."""
-    rows = []
-    for check in checks:
-        for m in check.models:
-            ln, agri = _coef(m, "log_start"), _coef(m, "agri_share")
-            rows.append({
-                t(lang, "col_period"): f"{check.start}–{check.end}",
-                t(lang, "col_model"): t(lang, f"model_{m.name}"),
-                t(lang, "col_log_start"): num(ln.estimate, lang) if ln else "",
-                t(lang, "col_p_log"): format_p_value(ln.p_value, lang) if ln else "",
-                # agriculture share is in %, growth in log points per year:
-                # +10 percentage points -> estimate * 10, shown as % per year
-                t(lang, "col_agri"): format_percent(agri.estimate * 10, lang, 2) if agri else "",
-                t(lang, "col_p_agri"): format_p_value(agri.p_value, lang) if agri else "",
-                t(lang, "col_r2"): num(m.r2, lang, 2),
-            })
-    return pd.DataFrame(rows)
-
-
-def agriculture_reading(check: AgricultureCheck, lang: str) -> str:
-    a, b, c = check.models
-    period = f"{check.start}–{check.end}"
-    log_c, agri_c = c.coefs["log_start"], c.coefs["agri_share"]
-    if a.coefs["log_start"].p_value >= ALPHA and b.coefs["agri_share"].p_value >= ALPHA:
-        return t(lang, "price_reading_no_pattern", period=period, r2=num(c.r2, lang, 2))
-    if log_c.p_value < ALPHA and agri_c.p_value >= ALPHA:
-        return t(
-            lang, "price_reading_not_explained", period=period,
-            agri_b=format_percent(b.coefs["agri_share"].estimate * 10, lang, 2),
-            p_b=format_p_value(b.coefs["agri_share"].p_value, lang),
-            agri_c=format_percent(agri_c.estimate * 10, lang, 2),
-            p_c=format_p_value(agri_c.p_value, lang),
-            beta_a=num(a.coefs["log_start"].estimate, lang, 3),
-            beta_c=num(log_c.estimate, lang, 3),
-        )
-    return t(lang, "price_reading_mixed", period=period)
-
-
 def _recent(results):
     return next(r for r in results if (r.start, r.end) == RECENT)
 
 
 def price_effect_section(res: dict, lang: str) -> None:
+    """The nominal-vs-real comparison for the recent period. (The agriculture-share check is
+    in src/convergence.py and the terminal output only.)"""
     st.subheader(t(lang, "price_heading"))
     st.warning(t(lang, "price_preliminary"))
     st.markdown(t(lang, "price_intro"))
 
-    # Test 1: agriculture share (nominal series)
-    checks = res["agriculture"]
-    st.markdown(f"#### {t(lang, 'price_test1_heading')}")
-    st.markdown(t(lang, "price_explain"))
-    st.dataframe(agriculture_table(checks, lang), hide_index=True, width="stretch")
-    for check in checks:
-        st.markdown(agriculture_reading(check, lang))
-    recent_agri = next(c for c in checks if (c.start, c.end) == RECENT)
-    national = res["national_agri"]
-    st.caption(t(lang, "price_limits", year_start=recent_agri.start, year_end=recent_agri.end,
-                 share_start=format_percent(national[recent_agri.start] / 100, lang, 1),
-                 share_end=format_percent(national[recent_agri.end] / 100, lang, 1)))
-
-    # Test 2: nominal vs real for the recent period
     nom, real = _recent(res["beta"]["nominal"]), _recent(res["beta"]["real"])
-    st.markdown(f"#### {t(lang, 'price_test2_heading')}")
     values = dict(period=period_label(nom), nom=num(nom.beta, lang), real=num(real.beta, lang),
                   p_real=format_p_value(real.p_value, lang))
     real_sig = real.p_value < ALPHA and real.beta < 0
-    weaker = real_sig and nom.beta < 0 and real.beta > nom.beta
-    if weaker:
+    if real_sig and nom.beta < 0 and real.beta > nom.beta:   # real slope less negative: weaker
         kept = real.beta / nom.beta
-        values.update(kept=format_percent(kept, lang, 0), price=format_percent(1 - kept, lang, 0))
-        st.markdown(t(lang, "price_test2_weaker", **values))
+        st.markdown(t(lang, "price_real_weaker", kept=format_percent(kept, lang, 0),
+                      price=format_percent(1 - kept, lang, 0), **values))
     elif not real_sig:
-        st.markdown(t(lang, "price_test2_none", **values))
+        st.markdown(t(lang, "price_real_none", **values))
     else:
-        st.markdown(t(lang, "price_test2_stronger", **values))
-
-    # How they fit together (the specific sentence only when its premises hold)
-    st.markdown(f"#### {t(lang, 'price_together_heading')}")
-    c = recent_agri.models[2]
-    agri_not_explaining = (c.coefs["log_start"].p_value < ALPHA
-                           and c.coefs["agri_share"].p_value >= ALPHA)
-    if weaker and agri_not_explaining:
-        st.markdown(t(lang, "price_together", period=period_label(nom), price=values["price"]))
-    else:
-        st.markdown(t(lang, "price_together_generic"))
+        st.markdown(t(lang, "price_real_stronger", **values))
+    st.caption(t(lang, "price_limits"))

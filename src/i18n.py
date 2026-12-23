@@ -43,7 +43,7 @@ TEXTS = {
         "col_usd": "Kişi başına GSYH (ABD doları)",
         # footer
         "footer": (
-            "Veri: TÜİK, Kişi Başına GSYH ve Sektörlerin GSYH İçindeki Payı (2009 bazlı), cari fiyatlarla. "
+            "Veri: TÜİK Bölgesel Hesaplar (2009 bazlı): kişi başına GSYH ve toplam GSYH (cari fiyatlar ve zincirlenmiş hacim). "
             "Sınırlar: Natural Earth (kamu malı)."
         ),
         # navigation
@@ -107,50 +107,33 @@ TEXTS = {
             "- **Neden değil, örüntü:** bu ölçüler iller arası farkların nasıl değiştiğini gösterir, "
             "neden değiştiğini açıklamaz."
         ),
-        # price-effect check
-        "price_heading": "Fiyat etkisi mi? İki kontrol",
+        # price-effect section
+        "price_heading": "Fiyat etkisi mi?",
         "price_preliminary": (
-            "**Ön inceleme.** Bu basit bir kontroldür, kesin bir sonuç değildir: tek bir "
-            "değişken, kısa bir dönem ve nedensellik iddiası yok."
+            "**Ön inceleme.** Bu basit bir karşılaştırmadır, kesin bir sonuç değildir: dönem kısa "
+            "ve nedensellik iddiası yok."
         ),
-        "price_explain": (
-            "Tarım fiyatları yükseldiyse, tarım ağırlıklı (ve genelde daha düşük gelirli) illerin "
-            "nominal GSYH'si hacim artmadan büyümüş olabilir. Bunu sınamak için nominal endeksin "
-            "yıllık ortalama büyümesini (a) başlangıç endeksinin "
-            "logaritmasına, (b) dönemden önceki yıl tarımın GSYH içindeki payına ve (c) ikisine "
-            "birlikte regres ediyoruz (EKK, HC3 dirençli standart hatalar). Başlangıç endeksi "
-            "eklenince tarım payının etkisi kayboluyorsa, yakınsama tarımla açıklanmıyor demektir."
+        "price_intro": (
+            "Son yıllardaki yakınsama gerçek bir yakınlaşma mı, yoksa fiyat hareketlerinin bir "
+            "yansıması mı? En doğrudan test, göreli fiyatları tamamen dışarıda bırakan reel seride "
+            "ne kaldığına bakmaktır."
         ),
-        "model_a": "(a) Başlangıç endeksi",
-        "model_b": "(b) Tarım payı",
-        "model_c": "(c) İkisi birlikte",
-        "col_model": "Model",
-        "col_log_start": "ln(başlangıç endeksi)",
-        "col_p_log": "p (endeks)",
-        "col_agri": "Tarım payı: +10 puan → yıllık büyüme",
-        "col_p_agri": "p (tarım)",
-        "price_reading_not_explained": (
-            "**{period}:** tarım payı tek başına daha hızlı büyümeyle ilişkili görünüyor "
-            "({agri_b}, p = {p_b}), ancak başlangıç endeksi eklenince bu ilişki kayboluyor "
-            "({agri_c}, p = {p_c}). Başlangıç endeksinin katsayısı ise neredeyse değişmiyor "
-            "({beta_a} → {beta_c}). Bu testte yakınsama illerin tarım ağırlığıyla açıklanmıyor; "
-            "tarım payının tek başına görünen etkisi, tarım ağırlıklı illerin zaten daha düşük "
-            "endeksle başlamasından geliyor."
+        "price_real_weaker": (
+            "{period} için nominal β = {nom}, reel β = {real} (p = {p_real}). Nominal yakınsamanın "
+            "yaklaşık {kept} kadarı hacimde de görülüyor; yaklaşık {price} kadarı göreli fiyatlardan "
+            "geliyor. Yani bir fiyat etkisi var, ama yakınsama yalnızca fiyatlardan ibaret değil."
         ),
-        "price_reading_no_pattern": (
-            "**{period}:** ne başlangıç endeksi ne de tarım payı büyümeyi açıklıyor "
-            "(R² = {r2}); bu dönemde yakınsama yok."
+        "price_real_none": (
+            "{period} için nominal β = {nom}, reel β = {real} (p = {p_real}): reel seride anlamlı "
+            "yakınsama kalmıyor, yani nominal yakınsama büyük ölçüde göreli fiyatlardan geliyor."
         ),
-        "price_reading_mixed": (
-            "**{period}:** sonuçlar tarım payının yakınsamayı açıklayıp açıklamadığı konusunda "
-            "net değil; ayrıntılar tabloda."
+        "price_real_stronger": (
+            "{period} için nominal β = {nom}, reel β = {real}: reel yakınsama en az nominal kadar "
+            "güçlü, göreli fiyatlar yakınsamayı büyütmemiş."
         ),
         "price_limits": (
-            "Sınırlar: tarım payı, fiyat etkisinin yalnızca kaba bir göstergesidir; fiyat "
-            "değişimleri başka sektörler üzerinden de etkili olabilir. Üç yıllık dönem kısadır ve "
-            "2023 depremi bu döneme denk gelir. Ek bir ipucu: Türkiye genelinde tarımın GSYH payı "
-            "{year_start} yılında {share_start}, {year_end} yılında {share_end}. Tarım fiyatları "
-            "diğer fiyatlardan hızlı artsaydı bu payın yükselmesi beklenirdi."
+            "Sınırlar: reel seri TÜİK'in bölgesel fiyat ve hacim tahminlerine dayanıyor; dönem "
+            "yalnızca üç yıl ve 2023 depremini içeriyor."
         ),
         # nominal / real switch
         "series_label": "Seri",
@@ -227,42 +210,6 @@ TEXTS = {
         "mig_reading_none": (
             "**{period}:** nüfus payının değişimi ile başlangıç düzeyi arasında anlamlı bir ilişki yok."
         ),
-        # price-effect section, two tests
-        "price_intro": (
-            "Son yıllardaki yakınsama gerçek bir yakınlaşma mı, yoksa fiyat hareketlerinin bir "
-            "yansıması mı? İki test, soruya iki farklı açıdan bakıyor."
-        ),
-        "price_test1_heading": "Test 1: Tarım payı",
-        "price_test2_heading": "Test 2: Nominal ve reel karşılaştırması",
-        "price_test2_weaker": (
-            "Fiyat etkisinin daha doğrudan testi budur: göreli fiyatları tamamen dışarıda bırakan reel "
-            "seride ne kalıyor? {period} için nominal β = {nom}, reel β = {real} (p = {p_real}). "
-            "Nominal yakınsamanın yaklaşık {kept} kadarı hacimde de görülüyor; yaklaşık {price} "
-            "kadarı göreli fiyatlardan geliyor."
-        ),
-        "price_test2_none": (
-            "Fiyat etkisinin daha doğrudan testi budur. {period} için nominal β = {nom}, reel "
-            "β = {real} (p = {p_real}): reel seride anlamlı yakınsama kalmıyor, yani nominal "
-            "yakınsama büyük ölçüde göreli fiyatlardan geliyor."
-        ),
-        "price_test2_stronger": (
-            "Fiyat etkisinin daha doğrudan testi budur. {period} için nominal β = {nom}, reel "
-            "β = {real}: reel yakınsama en az nominal kadar güçlü, göreli fiyatlar yakınsamayı "
-            "büyütmemiş."
-        ),
-        "price_together_heading": "İkisi birlikte",
-        "price_together": (
-            "Tarım testi, {period} yakınsamasının tarım ağırlıklı illerle açıklanmadığını gösteriyor. "
-            "Nominal–reel karşılaştırması ise göreli fiyatların bu yakınsamanın bir kısmını "
-            "(yaklaşık {price}) açıkladığını, büyük kısmının hacimde de görüldüğünü gösteriyor. "
-            "İkisi çelişmiyor: bir fiyat etkisi var, ama tarım payıyla yakalanan bir kanaldan geçmiyor "
-            "gibi görünüyor. İkisi de kesin değil: reel seri TÜİK'in bölgesel fiyat tahminlerine "
-            "dayanıyor, dönem yalnızca üç yıl ve 2023 depremini içeriyor."
-        ),
-        "price_together_generic": (
-            "İki testi birlikte okuyun: tarım testi yalnızca tek bir kanalı sınar, nominal–reel "
-            "karşılaştırması ise tüm göreli fiyat etkisini ölçer. İkisi de kesin değil."
-        ),
     },
     "en": {
         "page_title": "Turkey: GDP per capita by province",
@@ -290,7 +237,7 @@ TEXTS = {
         "col_tl": "GDP per capita (TL)",
         "col_usd": "GDP per capita (USD)",
         "footer": (
-            "Data: TÜİK, Kişi Başına GSYH and Sektörlerin GSYH İçindeki Payı (2009 bazlı), current prices. "
+            "Data: TÜİK Bölgesel Hesaplar (2009 bazlı): GDP per capita and total GDP (current prices and chained volume). "
             "Boundaries: Natural Earth (public domain)."
         ),
         "nav_map": "Map",
@@ -352,49 +299,33 @@ TEXTS = {
             "- **Patterns, not causes:** these measures show how gaps between provinces changed, "
             "not why they changed."
         ),
-        "price_heading": "Is it a price effect? Two checks",
+        "price_heading": "Is it a price effect?",
         "price_preliminary": (
-            "**Preliminary check.** This is a simple test, not a conclusion: one variable, "
-            "a short period, and no causal claim."
+            "**Preliminary check.** This is a simple comparison, not a conclusion: the period is "
+            "short, and there is no causal claim."
         ),
-        "price_explain": (
-            "If farm prices rose, the nominal GDP of agricultural (and usually poorer) provinces "
-            "could have grown without any more output. To test this, we regress the average annual "
-            "growth of the nominal index on (a) the log of the starting index, (b) agriculture's "
-            "share of GDP in the year before the period, and (c) both together (OLS, HC3 robust "
-            "standard errors). If agriculture's effect disappears once the starting index is "
-            "included, agriculture does not explain the convergence."
+        "price_intro": (
+            "Is the recent convergence a real catch-up, or a reflection of price movements? The most "
+            "direct test is to look at what is left in the real series, which removes relative "
+            "prices entirely."
         ),
-        "model_a": "(a) Starting index",
-        "model_b": "(b) Agriculture share",
-        "model_c": "(c) Both",
-        "col_model": "Model",
-        "col_log_start": "ln(starting index)",
-        "col_p_log": "p (index)",
-        "col_agri": "Agriculture share: +10 pp → annual growth",
-        "col_p_agri": "p (agriculture)",
-        "price_reading_not_explained": (
-            "**{period}:** on its own, a higher agriculture share goes with faster growth "
-            "({agri_b}, p = {p_b}), but this disappears once the starting index is included "
-            "({agri_c}, p = {p_c}). The starting index's coefficient hardly changes "
-            "({beta_a} → {beta_c}). In this test, convergence is not explained by how "
-            "agricultural a province is; agriculture's apparent effect on its own comes from "
-            "agricultural provinces starting with a lower index."
+        "price_real_weaker": (
+            "For {period}, nominal β = {nom}, real β = {real} (p = {p_real}). About {kept} of the "
+            "nominal convergence also shows up in volume; about {price} comes from relative prices. "
+            "So there is a price effect, but the convergence is not only a price effect."
         ),
-        "price_reading_no_pattern": (
-            "**{period}:** neither the starting index nor the agriculture share explains growth "
-            "(R² = {r2}); there is no convergence in this period."
+        "price_real_none": (
+            "For {period}, nominal β = {nom}, real β = {real} (p = {p_real}): no significant "
+            "convergence is left in the real series, so the nominal convergence comes largely from "
+            "relative prices."
         ),
-        "price_reading_mixed": (
-            "**{period}:** the results do not clearly show whether agriculture explains the "
-            "convergence; see the table for details."
+        "price_real_stronger": (
+            "For {period}, nominal β = {nom}, real β = {real}: real convergence is at least as strong "
+            "as nominal, so relative prices did not inflate it."
         ),
         "price_limits": (
-            "Limits: agriculture's share is only a rough proxy for a price effect; price changes "
-            "can also work through other sectors. Three years is a short period, and it includes "
-            "the 2023 earthquake. One more hint: agriculture's share of Türkiye's GDP was "
-            "{share_start} in {year_start} and {share_end} in {year_end}. If farm prices had "
-            "risen faster than other prices, this share would be expected to rise."
+            "Limits: the real series rests on TÜİK's regional estimates of prices and volume; the "
+            "period is only three years and includes the 2023 earthquake."
         ),
         "series_label": "Series",
         "series_nominal": "Nominal (current prices)",
@@ -469,42 +400,6 @@ TEXTS = {
         ),
         "mig_reading_none": (
             "**{period}:** no significant link between population-share growth and the starting level."
-        ),
-        "price_intro": (
-            "Is the recent convergence a real catch-up, or a reflection of price movements? Two "
-            "tests look at the question from two angles."
-        ),
-        "price_test1_heading": "Test 1: Agriculture share",
-        "price_test2_heading": "Test 2: Nominal vs real",
-        "price_test2_weaker": (
-            "This is the more direct test of a price effect: what is left in the real series, which "
-            "removes relative prices entirely? For {period}, nominal β = {nom}, real β = {real} "
-            "(p = {p_real}). About {kept} of the nominal convergence also shows up in volume; about "
-            "{price} comes from relative prices."
-        ),
-        "price_test2_none": (
-            "This is the more direct test of a price effect. For {period}, nominal β = {nom}, real "
-            "β = {real} (p = {p_real}): no significant convergence is left in the real series, so the "
-            "nominal convergence comes largely from relative prices."
-        ),
-        "price_test2_stronger": (
-            "This is the more direct test of a price effect. For {period}, nominal β = {nom}, real "
-            "β = {real}: real convergence is at least as strong as nominal, so relative prices did "
-            "not inflate it."
-        ),
-        "price_together_heading": "Taken together",
-        "price_together": (
-            "The agriculture test shows that the {period} convergence is not explained by how "
-            "agricultural a province is. The nominal–real comparison shows that relative prices "
-            "account for part of it (about {price}), while most of it also shows up in volume. The "
-            "two fit together: there is a price effect, but it does not seem to run through the "
-            "channel the agriculture share captures. Neither is conclusive: the real series rests "
-            "on TÜİK's regional price estimates, and the period is only three years and includes "
-            "the 2023 earthquake."
-        ),
-        "price_together_generic": (
-            "Read the two tests together: the agriculture test checks only one channel, while the "
-            "nominal–real comparison measures the whole relative price effect. Neither is conclusive."
         ),
     },
 }
