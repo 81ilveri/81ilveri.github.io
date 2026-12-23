@@ -4,6 +4,11 @@ import { TEXTS } from "./texts.js";
 
 export const LANGS = ["tr", "en"];
 
+// Work topic, map colours: used by the map and described on the data and method page.
+// Women and men share one scale in steps of RATE_STEP points: below HALF pink, HALF or more
+// mint. The gap between men and women is coloured in steps of GAP_STEP points.
+export const WORK_SCALE = { RATE_STEP: 10, GAP_STEP: 5, HALF: 50 };
+
 export function t(lang, key, values = {}) {
   const text = TEXTS[lang][key];
   if (text === undefined) throw new Error(`missing text: ${lang}.${key}`);
@@ -107,7 +112,8 @@ export function applyShell(lang, years, onLang, sourceKey = "source", site = nul
     if (!site) throw new Error("applyShell: data/site.json is needed for the source line");
     const [g1, g2] = site.gdp_years;
     const [e1, e2] = site.edu_years;
-    el.textContent = t(lang, "source_site", { g1, g2, e1, e2 });
+    const [w1, w2] = site.work_years;
+    el.textContent = t(lang, "source_site", { g1, g2, e1, e2, w1, w2 });
   }
   for (const a of document.querySelectorAll("a[data-page]")) {
     a.href = `${a.dataset.page}?lang=${lang}`;

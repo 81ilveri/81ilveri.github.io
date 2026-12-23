@@ -1,8 +1,9 @@
 // Data and method page. Texts come from texts.js and src/i18n.py (data/texts.json);
-// the few figures shown (years, gaps, the Kırıkkale example) come from the data files.
+// the few figures shown (years, gaps, the Kırıkkale example, the number of regions) come from the data files.
 
 import {
   addTexts, applyShell, escapeHtml, fetchJSON, formatNumber, formatPercent, langFromURL, markdown, t, trLocative,
+  WORK_SCALE,
 } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -10,7 +11,7 @@ const EXAMPLE = { plate: "71", from: 2023, to: 2025 };   // Kırıkkale: real in
 // Hakkari, Şırnak, Bingöl and Muş: unexplained jump in mean years of schooling, 2018 -> 2019
 const JUMP = { plates: ["30", "73", "12", "49"], from: 2018, to: 2019 };
 
-let P, C, E, S, lang;
+let P, C, E, W, S, lang;
 
 function list(id, keys, values = {}) {
   $(id).innerHTML = keys.map((k) => `<li>${markdown(t(lang, k, values))}</li>`).join("");
@@ -28,11 +29,17 @@ function render() {
   const span = { first: P.years[0], last: P.years[P.years.length - 1] };
   const [y1, y2] = E.share_years;
   const edu = { e1: E.years[0], e2: E.years[E.years.length - 1], y1, y2 };
-  list("sources", ["m_src_gdp", "m_src_total", "m_src_index", "m_src_edu_mean", "m_src_edu_level", "m_src_map", "m_src_raw"],
-    { ...span, ...edu });
+  const work = {
+    n: W.regions.length, w1: W.years[0], w2: W.years[W.years.length - 1],
+    step: WORK_SCALE.RATE_STEP, gstep: WORK_SCALE.GAP_STEP, half: formatPercent(WORK_SCALE.HALF / 100, lang, 0),
+  };
+  list("sources", ["m_src_gdp", "m_src_total", "m_src_index", "m_src_edu_mean", "m_src_edu_level", "m_src_work",
+    "m_src_map", "m_src_raw"], { ...span, ...edu, ...work });
   list("definitions", ["m_def_pc", "m_def_index", "m_def_pop", "m_def_real", "m_def_dots",
-    "m_def_edu_mean", "m_def_edu_grad", "m_def_edu_dots"], edu);
+    "m_def_edu_mean", "m_def_edu_grad", "m_def_edu_dots", "m_def_work", "m_def_work_dots"], { ...edu, ...work });
   renderEducationLimits();
+  $("work-limits").innerHTML = markdown(["m_lim_regions", "m_lim_survey", "m_lim_work_cause"]
+    .map((key) => `- ${t(lang, key, work)}`).join("\n"));
 
   const pct = (v, d) => formatPercent(v, lang, d);
   $("limits").innerHTML = markdown(t(lang, "nr_caveats", { chain_gap: pct(C.gaps.chain, 2), pop_gap: pct(C.gaps.population, 3) }))
@@ -69,13 +76,14 @@ function renderEducationLimits() {
 }
 
 async function main() {
-  const [provinces, conv, texts, education, site] = await Promise.all([
+  const [provinces, conv, texts, education, work, site] = await Promise.all([
     fetchJSON("data/provinces.json"), fetchJSON("data/convergence.json"), fetchJSON("data/texts.json"),
-    fetchJSON("data/education.json"), fetchJSON("data/site.json"),
+    fetchJSON("data/education.json"), fetchJSON("data/work.json"), fetchJSON("data/site.json"),
   ]);
   P = provinces;
   C = conv;
   E = education;
+  W = work;
   S = site;
   addTexts(texts);
   lang = langFromURL();

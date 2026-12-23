@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>81 İl: harita</title>
-<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim ve eğitim: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim ve işgücüne katılma: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="81 İl">
 <meta property="og:title" content="81 İl: harita">
-<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim ve eğitim: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim ve işgücüne katılma: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:url" content="https://81ilveri.github.io/">
 <meta property="og:image" content="https://81ilveri.github.io/81il-profil-nane.png">
 <meta property="og:image:width" content="1080">
@@ -51,6 +51,7 @@
       <div class="seg topic" role="group" data-t-aria="topic" aria-label="Konu">
         <button type="button" data-topic="gdp" data-t="topic_gdp">Üretim</button>
         <button type="button" data-topic="edu" data-t="topic_edu">Eğitim</button>
+        <button type="button" data-topic="work" data-t="topic_work">Çalışma</button>
       </div>
       <div class="pair">
         <label class="vh" for="province-a" data-t="province_a">Birinci il</label>
@@ -59,19 +60,25 @@
         <label class="vh" for="province-b" data-t="province_b">İkinci il</label>
         <select id="province-b"></select>
       </div>
-      <div class="seg basis" role="group" data-t-aria="basis" aria-label="Fiyat">
+      <div class="seg basis" id="basis-seg" role="group" data-t-aria="basis" aria-label="Fiyat">
         <button type="button" data-basis="current" data-t="basis_current">Cari fiyatla</button>
         <button type="button" data-basis="real" data-t="basis_real">Reel</button>
       </div>
-      <div class="seg basis edu-view" role="group" data-t-aria="edu_measure" aria-label="Gösterge" hidden>
+      <div class="seg basis edu-view" id="edu-seg" role="group" data-t-aria="edu_measure" aria-label="Gösterge" hidden>
         <button type="button" data-edu="years" data-t="edu_years">Ortalama eğitim süresi</button>
         <button type="button" data-edu="sex" data-t="edu_sex">Kadın ve erkek</button>
+      </div>
+      <div class="seg basis edu-view" id="work-seg" role="group" data-t-aria="work_measure" aria-label="Gösterge" hidden>
+        <button type="button" data-work="female" data-t="work_female">Kadın</button>
+        <button type="button" data-work="male" data-t="work_male">Erkek</button>
+        <button type="button" data-work="gap" data-t="work_gap">Kadın-erkek farkı</button>
       </div>
     </section>
   </header>
 
   <main class="content">
     <section class="compare" data-t-aria="compare" aria-label="Karşılaştırma">
+      <p class="work-def" id="work-def" hidden><span id="work-def-text"></span> <strong id="work-regional"></strong></p>
       <div class="bars" id="bars" hidden></div>
       <p class="sex-note" id="sex-note" hidden></p>
       <div class="cmp-names" id="cmp-names">
@@ -80,14 +87,21 @@
       </div>
       <p class="ratio" id="ratio-box"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
       <p class="real-note" id="real-note" hidden></p>
+      <p class="real-note" id="same-note" hidden></p>
+      <p class="sex-note" id="work-finding" hidden></p>
       <div class="mapwrap">
         <svg id="map" viewBox="0 -14 360 170" role="img"></svg>
         <div class="tip" id="tip" aria-hidden="true" hidden></div>
       </div>
-      <div class="legend">
+      <div class="legend" id="legend">
         <span><span class="sw sw-lo"></span><span id="legend-lo"></span></span>
         <span><span class="sw sw-mid"></span><span id="legend-mid"></span></span>
         <span><span class="sw sw-hi"></span><span id="legend-hi"></span></span>
+      </div>
+      <div class="ramp" id="ramp" hidden>
+        <div class="ramp-bar" id="ramp-bar" aria-hidden="true"></div>
+        <div class="ramp-ticks" id="ramp-ticks" aria-hidden="true"></div>
+        <p class="ramp-words" id="ramp-words"></p>
       </div>
       <div class="year-box">
         <div id="slider-box">

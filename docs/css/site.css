@@ -505,3 +505,43 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
 /* line under the list title (women and men) */
 .rank-title { min-width: 0; }
 .list-sub { margin: 6px 0 0; font-size: 16px; line-height: 1.4; color: var(--soft); }
+
+/* === Map page: the work topic (regional data) ========================================== */
+
+/* definition and "regions, not provinces", always at the top of the panel */
+.work-def { margin: 0; padding: 24px 32px 0; font-size: 16px; line-height: 1.4; color: var(--onDeep); }
+.work-def strong { color: #FFFFFF; font-weight: 600; }
+.compare.work .cmp-names { padding-top: 18px; }
+.compare.work .cmp-side { flex: 1 1 0; min-width: 0; }
+.compare.work .cmp-name { font-size: 21px; line-height: 1.2; }
+.compare.work .cmp-val { font-size: 22px; font-weight: 600; color: #FFFFFF; }
+.compare.work .bars { padding-top: 18px; }
+.compare.work .bar-name { font-size: 21px; line-height: 1.2; }
+.bar-gap { margin: 4px 0 0; color: var(--onDeep); }
+
+/* colour scale: bins in a row, their limits under them, the reading in words */
+.ramp { padding: 10px 32px 24px; color: var(--onDeep); font-size: 15px; }
+.ramp-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.ramp-bar span { flex: 1; }
+.ramp-ticks { position: relative; height: 20px; margin-top: 4px; }
+.ramp-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ramp-words { margin: 6px 0 0; font-size: 16px; line-height: 1.4; }
+
+.tip.wrap { white-space: normal; width: max-content; max-width: min(300px, calc(100% - 8px)); text-align: center; }
+
+/* region rows: the province list wraps instead of shrinking */
+.list.work .who .name { white-space: normal; font-size: 20px; line-height: 1.2; }
+.list.work .who .val { white-space: normal; }
+.list.work .idx { width: 92px; }
+
+@media (max-width: 799px) {
+  .work-def { padding: 18px 20px 0; font-size: 15px; }
+  .compare.work .cmp-name { font-size: 15px; }
+  .compare.work .cmp-val { font-size: 18px; }
+  .compare.work .bar-name { font-size: 17px; }
+  .ramp { padding: 8px 20px 20px; }
+  .ramp-words { font-size: 15px; }
+  .list.work .who .name { font-size: 16px; }
+  .list.work .idx { width: 66px; }
+  .list.work .idx .big { font-size: 19px; }
+}

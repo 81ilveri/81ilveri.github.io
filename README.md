@@ -2,17 +2,20 @@
 
 **Site: https://81ilveri.github.io/** (Turkish by default, English with the TR / EN switch)
 
-An interactive map comparing Türkiye's 81 provinces on two topics, from official TÜİK data:
+An interactive map comparing Türkiye's 81 provinces on three topics, from official TÜİK data:
 
 - **Output (Üretim):** GDP per capita, 2004–2025, at current prices and in real terms, with an
   analysis of whether the gap between provinces is closing (convergence).
 - **Education (Eğitim):** mean years of schooling, 2011–2025, and the share of university
   graduates among women and men, 2011 and 2025.
+- **Work (Çalışma):** labour force participation rate of women and men aged 15 and over,
+  2014–2025. TÜİK publishes it for 26 regions (NUTS 2), not for provinces: every province
+  shows its region's value, and the site always names the region.
 
-**Status:** the static site in `docs/` is published with GitHub Pages: the map (both topics),
+**Status:** the static site in `docs/` is published with GitHub Pages: the map (all three topics),
 the convergence page and the data and method page, in Turkish and English, for desktop and
 phone. The earlier Streamlit app (`app.py`, `views/`) still works and shows the GDP results;
-it has no education topic.
+it has no education or work topic.
 
 ## Data sources
 
@@ -107,6 +110,26 @@ an error if a province or year is missing, a value is empty, or the 81 provinces
 to Türkiye in every cell of the counts file. Provinces are where people live, not where they
 studied.
 
+### Work: labour force participation
+
+TÜİK MEDAS, **Hanehalkı İşgücü Araştırması** (Household Labour Force Survey), stored unchanged
+in `data/raw/tuik_labour_participation_by_sex_nuts2_2014_2025.csv`: İşgücüne Katılma Oranı (%)
+by sex, ages 15+ and 15-64, 2014–2025, for the 26 NUTS-2 regions and Türkiye, one decimal.
+Pipe-separated, with the regions in columns (`Antalya, Isparta, Burdur-TR61`). Only the 15+
+rows are used.
+
+`python src/clean_labour.py` writes to `data/clean/`:
+
+| file | content |
+|------|---------|
+| `labour_participation.csv` | `region_code`, `region`, `year`, `sex` (female, male), `rate` in %, for 26 regions and Türkiye |
+| `labour_regions.csv` | `plate_code`, `province`, `region_code`, `region`: the region of each of the 81 provinces |
+
+Each province is linked to its region from the province names in the column headers. The
+script stops with an error if a name is not one of the 81 provinces, if a province is in no
+region or in two, if a region or year is missing, or if a value is empty. The rates are
+survey estimates, so small differences between regions or years should not be over-read.
+
 ### Province boundaries
 
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m *Admin 1 – States, Provinces*,
@@ -139,7 +162,7 @@ GitHub Pages serves the `docs/` folder of the `main` branch as it is.
 
 ```
 docs/index.html         Map: two provinces compared, dotted map by year, ranked list;
-                        topics Üretim (GDP) and Eğitim (education)
+                        topics Üretim (GDP), Eğitim (education) and Çalışma (work)
 docs/convergence.html   Convergence: summary, sigma and beta charts, nominal vs real,
                         population shift, price effect
 docs/method.html        Data and method: sources, definitions, known limits
@@ -165,6 +188,7 @@ and `src/i18n.py`, and writes:
 | `convergence.json` | sigma and beta results for both series, the population split, data checks |
 | `texts.json` | the Turkish and English texts of `src/i18n.py` |
 | `education.json` | mean years per province and year; graduate shares by sex and age band; the provinces where women lead; the share of unknown level |
+| `work.json` | per region (26) and year: women's and men's labour force participation rate and the gap in points, the provinces of each region, and per year whether the highest women's rate is below the lowest men's rate |
 | `site.json` | the years each source covers, for the source line in the menu |
 
 It stops with an error unless there are 81 provinces, consecutive years, no missing or
@@ -227,6 +251,7 @@ python src/clean_gdp_volume.py   # TÜİK .xls -> data/clean/gdp_total.csv, gdp_
 python src/build_real_gdp.py     # -> data/clean/gdp_real_per_capita.csv (run after the two above)
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
 python src/clean_education.py    # TÜİK .csv -> data/clean/education_*.csv
+python src/clean_labour.py       # TÜİK .csv -> data/clean/labour_*.csv
 python src/export_web.py         # -> docs/data/*.json for the website (run last)
 ```
 
