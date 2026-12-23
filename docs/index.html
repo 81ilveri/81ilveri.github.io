@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 İl: harita</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/map-page.js"></script>
+</head>
+<body>
+<div class="app">
+
+<nav class="side" data-t-aria="pages" aria-label="Sayfalar">
+  <div class="brand" data-t="brand">81 İl</div>
+  <div class="tagline" data-t="tagline"></div>
+  <div class="side-links">
+    <div class="side-current"><a data-page="index.html" href="index.html" aria-current="page" data-t="nav_map">Harita</a></div>
+    <a data-page="convergence.html" href="convergence.html" data-t="nav_convergence">Yakınsama</a>
+    <a data-page="method.html" href="method.html" data-t="nav_method">Veri ve yöntem</a>
+  </div>
+  <div class="side-foot">
+    <span data-source></span>
+    <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+  </div>
+</nav>
+
+<div class="page">
+  <header class="top">
+    <div class="top-bar">
+      <div class="brand" data-t="brand">81 İl</div>
+      <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+    </div>
+    <section class="controls" data-t-aria="controls" aria-label="Seçimler">
+      <div class="pair">
+        <label class="vh" for="province-a" data-t="province_a">Birinci il</label>
+        <select id="province-a"></select>
+        <button type="button" class="swap" id="swap" data-t-aria="swap" aria-label="İki ilin yerini değiştir"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3"></path></svg></button>
+        <label class="vh" for="province-b" data-t="province_b">İkinci il</label>
+        <select id="province-b"></select>
+      </div>
+      <div class="seg basis" role="group" data-t-aria="basis" aria-label="Fiyat">
+        <button type="button" data-basis="current" data-t="basis_current">Cari fiyatla</button>
+        <button type="button" data-basis="real" data-t="basis_real">Reel</button>
+      </div>
+    </section>
+  </header>
+
+  <main class="content">
+    <section class="compare" data-t-aria="compare" aria-label="Karşılaştırma">
+      <div class="cmp-names">
+        <div class="cmp-side" id="cmp-hi"><div class="cmp-name"></div><div class="cmp-val"></div><div class="cmp-unit"></div></div>
+        <div class="cmp-side cmp-right" id="cmp-lo"><div class="cmp-name"></div><div class="cmp-val"></div><div class="cmp-unit"></div></div>
+      </div>
+      <p class="ratio"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
+      <p class="real-note" id="real-note" hidden></p>
+      <div class="mapwrap">
+        <svg id="map" viewBox="0 -14 360 170" role="img"></svg>
+        <div class="tip" id="tip" aria-hidden="true" hidden></div>
+      </div>
+      <div class="legend">
+        <span><span class="sw sw-lo"></span><span data-t="legend_lo"></span></span>
+        <span><span class="sw sw-mid"></span><span data-t="legend_mid"></span></span>
+        <span><span class="sw sw-hi"></span><span data-t="legend_hi"></span></span>
+      </div>
+      <div class="year-box">
+        <label for="year"><span data-t="year">Yıl</span><span class="year-val" id="year-val"></span></label>
+        <input id="year" type="range" step="1">
+        <div class="ticks" aria-hidden="true"><span id="year-first"></span><span id="year-last"></span></div>
+      </div>
+    </section>
+
+    <section class="ranking">
+      <div class="rank-head">
+        <h1 id="list-title"></h1>
+        <div class="seg tabs" role="group" data-t-aria="list_views" aria-label="Liste">
+          <button type="button" data-view="top" data-t="view_top">En yüksek</button>
+          <button type="button" data-view="bottom" data-t="view_bottom">En düşük</button>
+          <button type="button" data-view="all" data-t="view_all">81 il</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+      <p class="note"><span data-t="list_note"></span><span class="phone-only"> <span data-source></span></span></p>
+    </section>
+  </main>
+
+  <nav class="bottom" data-t-aria="pages" aria-label="Sayfalar">
+    <a data-page="index.html" href="index.html" aria-current="page" data-t="nav_map">Harita</a>
+    <a data-page="convergence.html" href="convergence.html" data-t="nav_convergence">Yakınsama</a>
+    <a data-page="method.html" href="method.html" data-t="nav_method_short">Yöntem</a>
+  </nav>
+</div>
+
+</div>
+</body>
+</html>
