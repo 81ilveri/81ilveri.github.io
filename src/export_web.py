@@ -14,6 +14,8 @@ convergence code, and writes:
     docs/data/work.json         labour force participation rate, women and men aged 15+,
                                 for the 26 NUTS-2 regions (2014 ... 2025) and the provinces
                                 of each region
+    docs/data/health.json       doctors and hospital beds per 100,000 people per province
+                                (2007 ... 2024), and visits per physician in Türkiye
     docs/data/site.json         the years each source covers, for the source line in the menu
 
 No figure on the site is typed by hand: every number the page shows comes from
@@ -61,6 +63,9 @@ EDU_MEAN_FILE = ROOT / "data" / "clean" / "education_mean_years.csv"
 EDU_SHARE_FILE = ROOT / "data" / "clean" / "education_university_share.csv"
 WORK_RATE_FILE = ROOT / "data" / "clean" / "labour_participation.csv"
 WORK_REGION_FILE = ROOT / "data" / "clean" / "labour_regions.csv"
+HEALTH_DOCTORS_FILE = ROOT / "data" / "clean" / "health_doctors_per_100k.csv"
+HEALTH_BEDS_FILE = ROOT / "data" / "clean" / "health_beds_per_100k.csv"
+HEALTH_VISITS_FILE = ROOT / "data" / "clean" / "health_visits_per_physician.csv"
 REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
 OUT_DIR = ROOT / "docs" / "data"
 DOCS = ROOT / "docs"
@@ -257,6 +262,52 @@ def work_records() -> dict:
             "women_below_men": women_below_men}
 
 
+# --- Health ---------------------------------------------------------------------------------
+
+def health_records() -> dict:
+    """Doctors and hospital beds per 100,000 people, per province and year, and visits per
+    physician for Türkiye.
+
+    Doctors per 100,000 use the official ADNKS population (see src/clean_health.py), kept with
+    4 decimals; beds per 100,000 are TÜİK's own rate (one decimal). Both cover the years for
+    which the doctors rate exists (2007 ...), so the slider is the same for both views.
+    """
+    doctors = pd.read_csv(HEALTH_DOCTORS_FILE, dtype={"plate_code": str})
+    beds = pd.read_csv(HEALTH_BEDS_FILE, dtype={"plate_code": str})
+    visits = pd.read_csv(HEALTH_VISITS_FILE)
+    years = sorted(int(y) for y in doctors["year"].unique())
+    if years != list(range(years[0], years[-1] + 1)):
+        raise ValidationError(f"health: doctors years are not consecutive: {years}")
+    if not set(years) <= set(beds["year"]):
+        raise ValidationError(f"health: beds per 100,000 do not cover the years {years[0]}–{years[-1]}")
+    beds = beds[beds["year"].isin(years)]
+    units = {str(i) for i in range(1, N_PROVINCES + 1)} | {NATIONAL_CODE}
+    for name, table in (("doctors", doctors), ("beds", beds)):
+        if table.isna().any().any() or set(table["plate_code"]) != units or len(table) != len(units) * len(years):
+            raise ValidationError(f"health {name}: expected 81 provinces and Türkiye in every year, no empty value")
+    if visits.isna().any().any():
+        raise ValidationError("health: visits per physician has an empty value")
+
+    per = doctors.set_index(["plate_code", "year"])
+    bed = beds.set_index(["plate_code", "year"])["beds_per_100k"]
+
+    def unit(plate: str) -> dict:
+        return {"doctors": [round(float(per.loc[(plate, y), "per_100k"]), 4) for y in years],
+                "beds": [round(float(bed[(plate, y)]), 1) for y in years]}
+
+    names = doctors.drop_duplicates("plate_code").set_index("plate_code")["province"]
+    provinces = [{"plate": plate, "name": names[plate], **unit(plate)}
+                 for plate in sorted(units - {NATIONAL_CODE}, key=int)]
+    turkey = {**unit(NATIONAL_CODE),
+              "doctor_count": [int(per.loc[(NATIONAL_CODE, y), "doctors"]) for y in years]}
+    return {
+        "years": years,
+        "turkey": turkey,
+        "provinces": provinces,
+        "visits": {"years": [int(y) for y in visits["year"]], "values": [round(float(v)) for v in visits["visits"]]},
+    }
+
+
 # --- Dotted map ------------------------------------------------------------------------
 
 def load_shapes() -> dict[str, dict]:
@@ -423,6 +474,7 @@ def main() -> int:
         convergence = convergence_records()
         education = education_records()
         work = work_records()
+        health = health_records()
     except (ValidationError, OSError, KeyError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
@@ -442,10 +494,12 @@ def main() -> int:
         "texts.json": write_json(OUT_DIR / "texts.json", TEXTS),
         "education.json": write_json(OUT_DIR / "education.json", education),
         "work.json": write_json(OUT_DIR / "work.json", work),
+        "health.json": write_json(OUT_DIR / "health.json", health),
         "site.json": write_json(OUT_DIR / "site.json", {
             "gdp_years": [years[0], years[-1]],
             "edu_years": [education["years"][0], education["years"][-1]],
             "work_years": [work["years"][0], work["years"][-1]],
+            "health_years": [health["years"][0], health["years"][-1]],
         }),
     }
     print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
@@ -456,6 +510,8 @@ def main() -> int:
           f"graduate shares {education['share_years']}, age bands {education['bands']}")
     print(f"Work: {len(work['regions'])} regions + Türkiye, {work['years'][0]}–{work['years'][-1]}, "
           f"{sum(len(r['plates']) for r in work['regions'])} provinces in the regions")
+    print(f"Health: {len(health['provinces'])} provinces + Türkiye, {health['years'][0]}–{health['years'][-1]}; "
+          f"visits per physician {health['visits']['years'][0]}–{health['visits']['years'][-1]}")
     for name, size in sizes.items():
         print(f"Wrote docs/data/{name} ({size / 1024:.1f} KB)")
     return 0
