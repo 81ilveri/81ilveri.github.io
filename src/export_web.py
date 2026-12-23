@@ -215,7 +215,7 @@ def education_records() -> dict:
 def work_records() -> dict:
     """Labour force participation rate (%) of women and men aged 15+, per region and year.
 
-    The data is regional (26 NUTS-2 regions), not provincial: each region lists its plate
+    The split by sex is regional (26 NUTS-2 regions), not by province: each region lists its plate
     codes and province names, in TÜİK's order. gap = men minus women, in percentage points,
     from the one-decimal published rates. women_below_men says, per year, whether the
     highest women's rate of any region is below the lowest men's rate of any region.

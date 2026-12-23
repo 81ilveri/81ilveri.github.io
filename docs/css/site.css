@@ -511,13 +511,27 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
 /* definition and "regions, not provinces", always at the top of the panel */
 .work-def { margin: 0; padding: 24px 32px 0; font-size: 16px; line-height: 1.4; color: var(--onDeep); }
 .work-def strong { color: #FFFFFF; font-weight: 600; }
-.compare.work .cmp-names { padding-top: 18px; }
-.compare.work .cmp-side { flex: 1 1 0; min-width: 0; }
-.compare.work .cmp-name { font-size: 21px; line-height: 1.2; }
-.compare.work .cmp-val { font-size: 22px; font-weight: 600; color: #FFFFFF; }
-.compare.work .bars { padding-top: 18px; }
-.compare.work .bar-name { font-size: 21px; line-height: 1.2; }
-.bar-gap { margin: 4px 0 0; color: var(--onDeep); }
+
+/* one "find your province" selector in place of the two provinces */
+.find select, .find select:last-of-type {
+  padding: 0 48px 0 20px; text-align: left; text-align-last: left;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2333101B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 22px center;
+}
+
+/* Türkiye or the selected region: name, value, rank and difference from Türkiye */
+.work-panel { padding: 22px 32px 0; }
+.work-kicker { margin: 0; font-size: 18px; color: var(--onDeep); }
+.work-name { margin: 8px 0 0; font-size: 25px; line-height: 1.2; font-weight: 600; }
+.work-panel .work-big { padding: 8px 0 0; text-align: left; }
+.work-panel .bar-group { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.work-facts { list-style: none; margin: 14px 0 0; padding: 0; font-size: 18px; line-height: 1.4; }
+.work-back {
+  margin-top: 16px; min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 22px; background: var(--ground); color: var(--ink);
+  font-size: 17px; font-weight: 600;
+}
+.row.sel { background: #F6ECEF; }
+.row.sel:hover { background: #F2E4E8; }
 
 /* colour scale: bins in a row, their limits under them, the reading in words */
 .ramp { padding: 10px 32px 24px; color: var(--onDeep); font-size: 15px; }
@@ -536,9 +550,11 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
 
 @media (max-width: 799px) {
   .work-def { padding: 18px 20px 0; font-size: 15px; }
-  .compare.work .cmp-name { font-size: 15px; }
-  .compare.work .cmp-val { font-size: 18px; }
-  .compare.work .bar-name { font-size: 17px; }
+  .work-panel { padding: 18px 20px 0; }
+  .work-kicker { font-size: 16px; }
+  .work-name { font-size: 20px; }
+  .work-facts { font-size: 16px; }
+  .work-back { font-size: 16px; }
   .ramp { padding: 8px 20px 20px; }
   .ramp-words { font-size: 15px; }
   .list.work .who .name { font-size: 16px; }

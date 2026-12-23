@@ -38,8 +38,12 @@ function render() {
   list("definitions", ["m_def_pc", "m_def_index", "m_def_pop", "m_def_real", "m_def_dots",
     "m_def_edu_mean", "m_def_edu_grad", "m_def_edu_dots", "m_def_work", "m_def_work_dots"], { ...edu, ...work });
   renderEducationLimits();
+  // regions of one province (from the data): there the value is the province's own
+  const single = W.regions.filter((r) => r.plates.length === 1).map((r) => r.name);
+  const joined = single.length > 1
+    ? `${single.slice(0, -1).join(", ")} ${lang === "tr" ? "ve" : "and"} ${single[single.length - 1]}` : single.join("");
   $("work-limits").innerHTML = markdown(["m_lim_regions", "m_lim_survey", "m_lim_work_cause"]
-    .map((key) => `- ${t(lang, key, work)}`).join("\n"));
+    .map((key) => `- ${t(lang, key, { ...work, single: joined })}`).join("\n"));
 
   const pct = (v, d) => formatPercent(v, lang, d);
   $("limits").innerHTML = markdown(t(lang, "nr_caveats", { chain_gap: pct(C.gaps.chain, 2), pop_gap: pct(C.gaps.population, 3) }))

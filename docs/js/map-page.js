@@ -1,8 +1,9 @@
 // Map page: two provinces compared, dotted map, ranking list. Three topics:
 // - Üretim (gdp): GDP per capita, data/provinces.json
 // - Eğitim (edu): mean years of schooling, or university graduates by sex, data/education.json
-// - Çalışma (work): labour force participation of women and men, data/work.json. This data is
-//   published for 26 regions, not for provinces: every value is shown as the region's value.
+// - Çalışma (work): labour force participation of women and men, data/work.json. The split by
+//   sex is published for 26 regions, not by province, so this topic compares no provinces: it
+//   shows Türkiye, or the one region the visitor picks ("İlini bul", the map or the list).
 // Every number comes from the JSON files written by src/export_web.py.
 
 import {
@@ -66,6 +67,7 @@ function readState() {
     basis: q.get("basis") === "real" ? "real" : "current",
     edu: q.get("view") === "sex" ? "sex" : "years",
     work: WORK_VIEWS.includes(q.get("view")) ? q.get("view") : "female",
+    place: valid(q.get("place")) ? q.get("place") : null,   // work: the chosen province, or none
     age: E.bands.includes(age) ? age : E.bands[0],
     view: ["top", "bottom", "all"].includes(q.get("list")) ? q.get("list") : "top",
   };
@@ -75,7 +77,10 @@ function readState() {
 function writeURL() {
   let q;
   if (isWork()) {
-    q = new URLSearchParams({ lang: state.lang, topic: "work", view: state.work, a: state.a, b: state.b, year: state.year });
+    // a and b are kept so that Üretim and Eğitim open with the same two provinces
+    q = new URLSearchParams({ lang: state.lang, topic: "work", view: state.work });
+    if (state.place) q.set("place", state.place);
+    for (const [k, v] of [["a", state.a], ["b", state.b], ["year", state.year]]) q.set(k, v);
   } else if (!isEdu()) {
     q = new URLSearchParams({ lang: state.lang, a: state.a, b: state.b, year: state.year, basis: state.basis });
   } else {
@@ -94,7 +99,12 @@ function set(changes) {
 }
 
 // Tapping a row or a dot: the province becomes the second one (the first stays as reference).
+// Work: it selects the province's region instead.
 function pick(plate) {
+  if (isWork()) {
+    if (regionOf.get(plate) !== selectedRegion()) set({ place: plate });
+    return;
+  }
   if (plate !== state.a && plate !== state.b) set({ b: plate });
 }
 
@@ -116,7 +126,10 @@ const grad = (plate) => {
 // work: the value of a region in the current view (or another one), in %, or points for the gap
 const rate = (region, key = state.work) => region[key][yearIndex()];
 const pct = (value) => formatPercent(value / 100, state.lang, 1);
-const regionName = (region) => t(state.lang, "work_region", { names: region.name });
+// a region of one province is called by that province's name ("İstanbul"), the others
+// "Antalya, Isparta, Burdur bölgesi"
+const regionName = (region) => (region.plates.length === 1 ? region.name : t(state.lang, "work_region", { names: region.name }));
+const selectedRegion = () => (state.place ? regionOf.get(state.place) : null);
 const when = (year) => (state.lang === "tr" ? trLocative(year) : year);
 // a signed number of points: +9,3 / −0,6 (a real minus sign)
 const signed = (value) => (value > 0 ? "+" : value < 0 ? "\u2212" : "") + formatNumber(Math.abs(value), state.lang, 1);
@@ -215,6 +228,14 @@ function renderControls() {
   $("basis-seg").hidden = state.topic !== "gdp";
   $("edu-seg").hidden = !isEdu();
   $("work-seg").hidden = !isWork();
+  // work: one "find your province" selector instead of the two provinces
+  $("pair").hidden = isWork();
+  $("find").hidden = !isWork();
+  if (isWork()) {
+    $("place").innerHTML = `<option value="">${escapeHtml(t(lang, "find"))}</option>`
+      + names.map((p) => `<option value="${p.plate}">${escapeHtml(p.name)}</option>`).join("");
+    $("place").value = state.place ?? "";
+  }
   // the third list tab: 81 provinces, or (work) the 26 regions
   document.querySelector('[data-view="all"]').textContent = isWork()
     ? t(lang, "view_all_work", { n: W.regions.length }) : t(lang, "view_all");
@@ -270,20 +291,19 @@ function renderCompare() {
   const i = yearIndex();
   const a = byPlate.get(state.a);
   const b = byPlate.get(state.b);
-  $("map").setAttribute("aria-label", t(lang, "map_label", { a: a.name, b: b.name }));
+  $("map").setAttribute("aria-label", !isWork() ? t(lang, "map_label", { a: a.name, b: b.name })
+    : selectedRegion() ? t(lang, "work_map_label", { name: regionName(selectedRegion()) }) : t(lang, "work_map_label_none"));
 
-  const barsView = isSex() || (isWork() && state.work === "gap");
-  $("bars").hidden = !barsView;
+  $("bars").hidden = !isSex();
   $("sex-note").hidden = !isSex();
-  $("cmp-names").hidden = barsView;
-  $("ratio-box").hidden = barsView;
-  $("cmp-lo").hidden = false;
+  $("cmp-names").hidden = isSex() || isWork();
+  $("ratio-box").hidden = isSex() || isWork();
   $("real-note").hidden = true;
-  $("same-note").hidden = true;
   $("work-def").hidden = !isWork();
+  $("work-panel").hidden = !isWork();
   $("work-finding").hidden = true;
   document.querySelector(".compare").classList.toggle("work", isWork());
-  if (isWork()) return renderWorkCompare(a, b);
+  if (isWork()) return renderWorkPanel();
   if (isSex()) return renderBars();
 
   if (isEdu()) {
@@ -350,50 +370,42 @@ function renderBars() {
   $("sex-note").textContent = aheadSentence();
 }
 
-// Work: the two provinces' regions. Women or men: the higher region first and the
-// difference in points. Gap view: women's and men's bars for each region.
-function renderWorkCompare(a, b) {
+// Work: Türkiye, or the selected region: its value as the big number, its rank among the
+// regions and its difference from Türkiye. Gap view: women's and men's bars as well.
+function renderWorkPanel() {
   const lang = state.lang;
+  const key = state.work;
+  const i = yearIndex();
   $("work-def-text").textContent = t(lang, "work_def");
   $("work-regional").textContent = t(lang, "work_regional", { n: W.regions.length });
-  const ra = regionOf.get(a.plate);
-  const rb = regionOf.get(b.plate);
-  const same = ra === rb;
-  if (same) {
-    $("same-note").hidden = false;
-    $("same-note").textContent = t(lang, "work_same_note", { a: a.name, b: b.name, region: regionName(ra) });
-  }
   const finding = findingSentence();
   $("work-finding").hidden = !finding;
   $("work-finding").textContent = finding;
 
-  if (state.work === "gap") {
-    const group = (r) => {
-      const g = rate(r, "gap");
-      const x = one(Math.abs(g));
-      const lead = g > 0 ? t(lang, "work_men_ahead", { x }) : g < 0 ? t(lang, "work_women_ahead", { x }) : t(lang, "work_no_gap");
-      return `<div class="bar-group"><div class="bar-name">${escapeHtml(regionName(r))}</div>`
-        + bar(t(lang, "women"), rate(r, "female"), "f") + bar(t(lang, "men"), rate(r, "male"), "m")
-        + `<p class="bar-gap">${lead}</p></div>`;
-    };
-    $("bars").innerHTML = `<p class="bars-title">${t(lang, "work_bars_title", { year: state.year })}</p>`
-      + (same ? [ra] : [ra, rb]).map(group).join("");
-    return;
+  const region = selectedRegion();
+  const unit = region ?? W.turkey;
+  const big = key === "gap" ? t(lang, "points", { x: one(rate(unit)) }) : pct(rate(unit));
+  let facts = [t(lang, "work_pick_hint")];
+  if (region) {
+    const v = (r) => tenths(r[key][i]);   // compare at one decimal, as shown
+    const rank = 1 + W.regions.filter((r) => v(r) > v(region)).length;
+    const tied = W.regions.some((r) => r !== region && v(r) === v(region));
+    const d = (v(region) - v(W.turkey)) / 10;
+    const side = d > 0 ? "above" : d < 0 ? "below" : "same";
+    facts = [
+      t(lang, key === "gap" ? "work_rank_gap" : "work_rank", { rank, n: W.regions.length, tie: tied ? t(lang, "work_tied") : "" }),
+      t(lang, `work_vs_tr${key === "gap" ? "_gap" : ""}_${side}`, { x: one(Math.abs(d)) }),
+    ];
   }
-
-  const [hi, lo] = rate(ra) >= rate(rb) ? [ra, rb] : [rb, ra];
-  for (const [id, r] of [["cmp-hi", hi], ["cmp-lo", lo]]) {
-    const box = $(id);
-    box.querySelector(".cmp-name").textContent = regionName(r);
-    box.querySelector(".cmp-val").textContent = pct(rate(r));
-    box.querySelector(".cmp-unit").hidden = true;
-  }
-  $("cmp-lo").hidden = same;
-  const x = one((tenths(rate(hi)) - tenths(rate(lo))) / 10);
-  $("ratio").textContent = same ? t(lang, "work_same") : t(lang, "points_apart", { x });
-  $("ratio-sr").textContent = same ? t(lang, "work_same") : t(lang, "points_apart_sr", {
-    hi: regionName(hi), a: pct(rate(hi)), lo: regionName(lo), b: pct(rate(lo)), x,
-  });
+  const bars = key !== "gap" ? "" : `<div class="bar-group">`
+    + bar(t(lang, "women"), rate(unit, "female"), "f") + bar(t(lang, "men"), rate(unit, "male"), "m") + "</div>";
+  $("work-panel").innerHTML = `
+    <p class="work-kicker">${t(lang, `work_kicker_${key}`, { year: state.year })}</p>
+    <h2 class="work-name">${escapeHtml(region ? regionName(region) : t(lang, "turkey"))}</h2>
+    <p class="ratio work-big" id="work-big">${big}</p>
+    ${bars}
+    <ul class="work-facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>
+    ${region ? `<button type="button" class="work-back" data-back>${t(lang, "back_tr")}</button>` : ""}`;
 }
 
 // "Even the region with the highest rate for women is below the region with the lowest
@@ -449,13 +461,17 @@ function litPlates() {
 function renderMap() {
   const paths = new Map();   // colour -> dots
   const hover = new Map();
+  const chosen = new Map();  // work: the dots of the selected region
   const colours = new Map();
   const lit = litPlates();
+  const region = isWork() ? selectedRegion() : null;
+  const inRegion = new Set(region ? region.plates : []);
   for (const [x, y, plate] of M.dots) {
     if (!colours.has(plate)) colours.set(plate, dotColour(plate));
     const colour = colours.get(plate);
     const d = `M${x} ${y}h0`;
-    paths.set(colour, (paths.get(colour) ?? "") + d);
+    const target = inRegion.has(plate) ? chosen : paths;
+    target.set(colour, (target.get(colour) ?? "") + d);
     if (lit.has(plate)) hover.set(colour, (hover.get(colour) ?? "") + d);
   }
   const marker = (plate) => {
@@ -466,7 +482,14 @@ function renderMap() {
   const dotPath = (d, colour, width) =>
     `<path d="${d}" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" fill="none"/>`;
   const draw = (map, width) => [...map].map(([colour, d]) => dotPath(d, colour, width)).join("");
-  $("map").innerHTML = draw(paths, 4.4) + draw(hover, 6.6) + marker(state.a) + marker(state.b);
+  if (!isWork()) {
+    $("map").innerHTML = draw(paths, 4.4) + draw(hover, 6.6) + marker(state.a) + marker(state.b);
+    return;
+  }
+  // work: no province markers; the selected region stands out, every other dot is dimmed
+  const ring = [...chosen.values()].join("");
+  $("map").innerHTML = (region ? `<g opacity="0.4">${draw(paths, 4.4)}</g>` : draw(paths, 4.4))
+    + (ring ? dotPath(ring, "#FFFFFF", 7.6) : "") + draw(chosen, 5.4) + draw(hover, 6.6);
 }
 
 function sparkline(values, range) {
@@ -481,8 +504,8 @@ function sparkline(values, range) {
 }
 
 // One list row: rank, name with a line under it, optional sparkline, big value with a small line.
-const row = (rank, p, sub, spark, big, small) => `
-    <button type="button" class="row" data-plate="${p.plate}">
+const row = (rank, p, sub, spark, big, small, selected = false) => `
+    <button type="button" class="row${selected ? " sel" : ""}" data-plate="${p.plate}"${selected ? ' aria-current="true"' : ""}>
       <span class="rank">${rank}</span>
       <span class="who"><span class="name">${escapeHtml(p.name)}</span><span class="val">${sub}</span></span>
       ${spark}
@@ -541,13 +564,14 @@ function renderList() {
 
   if (isWork()) {
     const key = state.work;
-    // a region row: its first province stands for it when the row is tapped
+    // a region row: its first province stands for it when the row is tapped (see pick)
     const unit = (r) => ({ plate: r.plates[0], name: r.name });
+    const sel = selectedRegion();
     list.innerHTML = rows.map(([rank, r]) => (key === "gap"
       ? row(rank, unit(r), t(lang, "sex_shares", { f: pct(rate(r, "female")), m: pct(rate(r, "male")) }),
-        sparkline(r.gap, workScale.spark.gap), one(rate(r)), t(lang, "sex_unit"))
+        sparkline(r.gap, workScale.spark.gap), one(rate(r)), t(lang, "sex_unit"), r === sel)
       : row(rank, unit(r), t(lang, "work_since", { year: when(W.years[0]), value: pct(r[key][0]) }),
-        sparkline(r[key], workScale.spark[key]), pct(rate(r)), t(lang, `work_${key}_word`)))).join("");
+        sparkline(r[key], workScale.spark[key]), pct(rate(r)), t(lang, `work_${key}_word`), r === sel))).join("");
   } else if (!isEdu()) {
     const first = P.years[0];
     const key = state.basis === "real" ? "real" : "current";
@@ -578,6 +602,7 @@ function fitText() {
   const items = [...document.querySelectorAll(".pair select, .list:not(.work) .row .name")].map((el) =>
     [el, el.tagName === "SELECT" ? el.selectedOptions[0]?.text ?? "" : el.textContent]);
   if (!$("ratio-box").hidden) items.push([$("ratio-box"), $("ratio").textContent]);
+  if (!$("work-panel").hidden) items.push([$("work-big"), $("work-big").textContent]);
   for (const [el] of items) el.style.fontSize = "";
   // read every size first, then write, so the browser lays out the page only once
   const sizes = items.map(([el, text]) => {
@@ -696,6 +721,12 @@ async function main() {
     set(plate === state.a ? { b: plate, a: state.b } : { b: plate });
   });
   $("swap").addEventListener("click", () => set({ a: state.b, b: state.a }));
+  $("place").addEventListener("change", (e) => set({ place: e.target.value || null }));
+  $("work-panel").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-back]")) return;
+    set({ place: null });
+    $("place").focus();   // the button is gone: move the focus to the selector
+  });
   const onButton = (selector, handler) => {
     for (const button of document.querySelectorAll(selector)) button.addEventListener("click", () => handler(button.dataset));
   };
@@ -716,11 +747,7 @@ async function main() {
   $("year").addEventListener("input", (e) => set({ year: Number(e.target.value) }));
   $("list").addEventListener("click", (e) => {
     const r = e.target.closest(".row");
-    if (!r) return;
-    // work: a region row; nothing to do if one of the two provinces is already in it
-    const region = regionOf.get(r.dataset.plate);
-    if (isWork() && (region === regionOf.get(state.a) || region === regionOf.get(state.b))) return;
-    pick(r.dataset.plate);
+    if (r) pick(r.dataset.plate);
   });
 
   const svg = $("map");

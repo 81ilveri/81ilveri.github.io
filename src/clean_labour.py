@@ -9,7 +9,8 @@ Outputs (data/clean/):
     labour_participation.csv   region_code, region, year, sex, rate   (26 regions + Türkiye)
     labour_regions.csv         plate_code, province, region_code, region   (81 provinces)
 
-This is regional data: TÜİK publishes it for 26 regions, not for the 81 provinces.
+This is regional data: TÜİK gives the split by women and men for 26 regions, not by province
+(only the total rate is published by province).
 Each region's column header lists its provinces ("Antalya, Isparta, Burdur-TR61"); the
 script maps every province to its region from these names and stops with an error if a
 name is unknown, or if a province is missing or appears in two regions.

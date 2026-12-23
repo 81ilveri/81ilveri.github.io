@@ -53,12 +53,16 @@
         <button type="button" data-topic="edu" data-t="topic_edu">Eğitim</button>
         <button type="button" data-topic="work" data-t="topic_work">Çalışma</button>
       </div>
-      <div class="pair">
+      <div class="pair" id="pair">
         <label class="vh" for="province-a" data-t="province_a">Birinci il</label>
         <select id="province-a"></select>
         <button type="button" class="swap" id="swap" data-t-aria="swap" aria-label="İki ilin yerini değiştir"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3"></path></svg></button>
         <label class="vh" for="province-b" data-t="province_b">İkinci il</label>
         <select id="province-b"></select>
+      </div>
+      <div class="pair find" id="find" hidden>
+        <label class="vh" for="place" data-t="find">İlini bul</label>
+        <select id="place"></select>
       </div>
       <div class="seg basis" id="basis-seg" role="group" data-t-aria="basis" aria-label="Fiyat">
         <button type="button" data-basis="current" data-t="basis_current">Cari fiyatla</button>
@@ -87,7 +91,7 @@
       </div>
       <p class="ratio" id="ratio-box"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
       <p class="real-note" id="real-note" hidden></p>
-      <p class="real-note" id="same-note" hidden></p>
+      <div class="work-panel" id="work-panel" hidden></div>
       <p class="sex-note" id="work-finding" hidden></p>
       <div class="mapwrap">
         <svg id="map" viewBox="0 -14 360 170" role="img"></svg>

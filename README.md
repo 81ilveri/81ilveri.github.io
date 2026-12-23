@@ -9,8 +9,10 @@ An interactive map comparing Türkiye's 81 provinces on three topics, from offic
 - **Education (Eğitim):** mean years of schooling, 2011–2025, and the share of university
   graduates among women and men, 2011 and 2025.
 - **Work (Çalışma):** labour force participation rate of women and men aged 15 and over,
-  2014–2025. TÜİK publishes it for 26 regions (NUTS 2), not for provinces: every province
-  shows its region's value, and the site always names the region.
+  2014–2025. TÜİK publishes the total rate by province, but the split by women and men only
+  for 26 regions (NUTS 2). So this topic shows Türkiye or one region, never two provinces side
+  by side, and always names the region. A region of a single province (İstanbul, Ankara,
+  İzmir) carries the province's own value.
 
 **Status:** the static site in `docs/` is published with GitHub Pages: the map (all three topics),
 the convergence page and the data and method page, in Turkish and English, for desktop and
@@ -116,7 +118,8 @@ TÜİK MEDAS, **Hanehalkı İşgücü Araştırması** (Household Labour Force S
 in `data/raw/tuik_labour_participation_by_sex_nuts2_2014_2025.csv`: İşgücüne Katılma Oranı (%)
 by sex, ages 15+ and 15-64, 2014–2025, for the 26 NUTS-2 regions and Türkiye, one decimal.
 Pipe-separated, with the regions in columns (`Antalya, Isparta, Burdur-TR61`). Only the 15+
-rows are used.
+rows are used. TÜİK also publishes the total rate (both sexes) by province; the split by sex
+used here exists only for the 26 regions.
 
 `python src/clean_labour.py` writes to `data/clean/`:
 
