@@ -1,0 +1,649 @@
+region_code,region,year,sex,rate
+TR10,İstanbul,2014,female,31.4
+TR10,İstanbul,2015,female,33.4
+TR10,İstanbul,2016,female,35.5
+TR10,İstanbul,2017,female,37.8
+TR10,İstanbul,2018,female,37.9
+TR10,İstanbul,2019,female,37.6
+TR10,İstanbul,2020,female,33.6
+TR10,İstanbul,2021,female,35.8
+TR10,İstanbul,2022,female,38.3
+TR10,İstanbul,2023,female,39.5
+TR10,İstanbul,2024,female,40.7
+TR10,İstanbul,2025,female,39.7
+TR10,İstanbul,2014,male,74.0
+TR10,İstanbul,2015,male,75.4
+TR10,İstanbul,2016,male,77.4
+TR10,İstanbul,2017,male,77.4
+TR10,İstanbul,2018,male,77.1
+TR10,İstanbul,2019,male,77.1
+TR10,İstanbul,2020,male,71.9
+TR10,İstanbul,2021,male,72.5
+TR10,İstanbul,2022,male,74.2
+TR10,İstanbul,2023,male,74.9
+TR10,İstanbul,2024,male,75.6
+TR10,İstanbul,2025,male,74.5
+TR21,"Tekirdağ, Edirne, Kırklareli",2014,female,35.6
+TR21,"Tekirdağ, Edirne, Kırklareli",2015,female,38.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2016,female,39.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2017,female,39.4
+TR21,"Tekirdağ, Edirne, Kırklareli",2018,female,40.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2019,female,40.3
+TR21,"Tekirdağ, Edirne, Kırklareli",2020,female,38.5
+TR21,"Tekirdağ, Edirne, Kırklareli",2021,female,38.6
+TR21,"Tekirdağ, Edirne, Kırklareli",2022,female,39.4
+TR21,"Tekirdağ, Edirne, Kırklareli",2023,female,40.9
+TR21,"Tekirdağ, Edirne, Kırklareli",2024,female,40.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2025,female,35.2
+TR21,"Tekirdağ, Edirne, Kırklareli",2014,male,76.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2015,male,76.0
+TR21,"Tekirdağ, Edirne, Kırklareli",2016,male,76.3
+TR21,"Tekirdağ, Edirne, Kırklareli",2017,male,78.4
+TR21,"Tekirdağ, Edirne, Kırklareli",2018,male,78.9
+TR21,"Tekirdağ, Edirne, Kırklareli",2019,male,78.1
+TR21,"Tekirdağ, Edirne, Kırklareli",2020,male,73.1
+TR21,"Tekirdağ, Edirne, Kırklareli",2021,male,75.3
+TR21,"Tekirdağ, Edirne, Kırklareli",2022,male,77.1
+TR21,"Tekirdağ, Edirne, Kırklareli",2023,male,76.5
+TR21,"Tekirdağ, Edirne, Kırklareli",2024,male,76.3
+TR21,"Tekirdağ, Edirne, Kırklareli",2025,male,74.2
+TR22,"Balıkesir, Çanakkale",2014,female,30.2
+TR22,"Balıkesir, Çanakkale",2015,female,30.4
+TR22,"Balıkesir, Çanakkale",2016,female,31.7
+TR22,"Balıkesir, Çanakkale",2017,female,32.8
+TR22,"Balıkesir, Çanakkale",2018,female,32.6
+TR22,"Balıkesir, Çanakkale",2019,female,32.4
+TR22,"Balıkesir, Çanakkale",2020,female,31.4
+TR22,"Balıkesir, Çanakkale",2021,female,33.1
+TR22,"Balıkesir, Çanakkale",2022,female,35.6
+TR22,"Balıkesir, Çanakkale",2023,female,37.1
+TR22,"Balıkesir, Çanakkale",2024,female,39.1
+TR22,"Balıkesir, Çanakkale",2025,female,39.0
+TR22,"Balıkesir, Çanakkale",2014,male,66.1
+TR22,"Balıkesir, Çanakkale",2015,male,64.5
+TR22,"Balıkesir, Çanakkale",2016,male,66.1
+TR22,"Balıkesir, Çanakkale",2017,male,67.2
+TR22,"Balıkesir, Çanakkale",2018,male,66.1
+TR22,"Balıkesir, Çanakkale",2019,male,65.1
+TR22,"Balıkesir, Çanakkale",2020,male,64.4
+TR22,"Balıkesir, Çanakkale",2021,male,65.4
+TR22,"Balıkesir, Çanakkale",2022,male,66.8
+TR22,"Balıkesir, Çanakkale",2023,male,68.0
+TR22,"Balıkesir, Çanakkale",2024,male,69.1
+TR22,"Balıkesir, Çanakkale",2025,male,68.8
+TR31,İzmir,2014,female,35.3
+TR31,İzmir,2015,female,35.6
+TR31,İzmir,2016,female,37.9
+TR31,İzmir,2017,female,37.7
+TR31,İzmir,2018,female,38.7
+TR31,İzmir,2019,female,39.0
+TR31,İzmir,2020,female,34.7
+TR31,İzmir,2021,female,35.5
+TR31,İzmir,2022,female,37.9
+TR31,İzmir,2023,female,38.2
+TR31,İzmir,2024,female,40.5
+TR31,İzmir,2025,female,40.3
+TR31,İzmir,2014,male,72.0
+TR31,İzmir,2015,male,71.9
+TR31,İzmir,2016,male,73.4
+TR31,İzmir,2017,male,73.2
+TR31,İzmir,2018,male,74.1
+TR31,İzmir,2019,male,73.6
+TR31,İzmir,2020,male,69.0
+TR31,İzmir,2021,male,69.1
+TR31,İzmir,2022,male,71.1
+TR31,İzmir,2023,male,70.5
+TR31,İzmir,2024,male,71.9
+TR31,İzmir,2025,male,71.8
+TR32,"Aydın, Denizli, Muğla",2014,female,38.2
+TR32,"Aydın, Denizli, Muğla",2015,female,38.5
+TR32,"Aydın, Denizli, Muğla",2016,female,38.8
+TR32,"Aydın, Denizli, Muğla",2017,female,40.1
+TR32,"Aydın, Denizli, Muğla",2018,female,42.2
+TR32,"Aydın, Denizli, Muğla",2019,female,42.4
+TR32,"Aydın, Denizli, Muğla",2020,female,35.4
+TR32,"Aydın, Denizli, Muğla",2021,female,38.3
+TR32,"Aydın, Denizli, Muğla",2022,female,39.5
+TR32,"Aydın, Denizli, Muğla",2023,female,39.7
+TR32,"Aydın, Denizli, Muğla",2024,female,41.2
+TR32,"Aydın, Denizli, Muğla",2025,female,39.3
+TR32,"Aydın, Denizli, Muğla",2014,male,69.8
+TR32,"Aydın, Denizli, Muğla",2015,male,69.6
+TR32,"Aydın, Denizli, Muğla",2016,male,68.9
+TR32,"Aydın, Denizli, Muğla",2017,male,70.8
+TR32,"Aydın, Denizli, Muğla",2018,male,71.9
+TR32,"Aydın, Denizli, Muğla",2019,male,70.7
+TR32,"Aydın, Denizli, Muğla",2020,male,66.8
+TR32,"Aydın, Denizli, Muğla",2021,male,67.9
+TR32,"Aydın, Denizli, Muğla",2022,male,69.6
+TR32,"Aydın, Denizli, Muğla",2023,male,68.7
+TR32,"Aydın, Denizli, Muğla",2024,male,70.2
+TR32,"Aydın, Denizli, Muğla",2025,male,69.9
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2014,female,33.4
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2015,female,34.4
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2016,female,34.3
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2017,female,34.7
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2018,female,35.9
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2019,female,35.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2020,female,31.8
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2021,female,32.7
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2022,female,36.9
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2023,female,38.3
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2024,female,38.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2025,female,35.8
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2014,male,72.5
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2015,male,71.6
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2016,male,71.0
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2017,male,71.8
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2018,male,72.3
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2019,male,71.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2020,male,69.5
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2021,male,70.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2022,male,72.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2023,male,73.1
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2024,male,73.4
+TR33,"Manisa, Afyonkarahisar, Kütahya, Uşak",2025,male,71.6
+TR41,"Bursa, Eskişehir, Bilecik",2014,female,28.9
+TR41,"Bursa, Eskişehir, Bilecik",2015,female,30.1
+TR41,"Bursa, Eskişehir, Bilecik",2016,female,30.3
+TR41,"Bursa, Eskişehir, Bilecik",2017,female,31.9
+TR41,"Bursa, Eskişehir, Bilecik",2018,female,35.2
+TR41,"Bursa, Eskişehir, Bilecik",2019,female,33.1
+TR41,"Bursa, Eskişehir, Bilecik",2020,female,30.8
+TR41,"Bursa, Eskişehir, Bilecik",2021,female,34.1
+TR41,"Bursa, Eskişehir, Bilecik",2022,female,37.8
+TR41,"Bursa, Eskişehir, Bilecik",2023,female,38.6
+TR41,"Bursa, Eskişehir, Bilecik",2024,female,38.3
+TR41,"Bursa, Eskişehir, Bilecik",2025,female,37.8
+TR41,"Bursa, Eskişehir, Bilecik",2014,male,70.0
+TR41,"Bursa, Eskişehir, Bilecik",2015,male,70.9
+TR41,"Bursa, Eskişehir, Bilecik",2016,male,70.8
+TR41,"Bursa, Eskişehir, Bilecik",2017,male,71.7
+TR41,"Bursa, Eskişehir, Bilecik",2018,male,70.7
+TR41,"Bursa, Eskişehir, Bilecik",2019,male,69.6
+TR41,"Bursa, Eskişehir, Bilecik",2020,male,67.7
+TR41,"Bursa, Eskişehir, Bilecik",2021,male,70.8
+TR41,"Bursa, Eskişehir, Bilecik",2022,male,71.9
+TR41,"Bursa, Eskişehir, Bilecik",2023,male,71.6
+TR41,"Bursa, Eskişehir, Bilecik",2024,male,72.6
+TR41,"Bursa, Eskişehir, Bilecik",2025,male,72.3
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2014,female,34.5
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2015,female,35.5
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2016,female,33.3
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2017,female,35.0
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2018,female,34.0
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2019,female,34.3
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2020,female,31.1
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2021,female,32.8
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2022,female,37.8
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2023,female,40.6
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2024,female,41.2
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2025,female,39.6
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2014,male,74.4
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2015,male,75.4
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2016,male,74.0
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2017,male,73.9
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2018,male,75.2
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2019,male,74.3
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2020,male,70.5
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2021,male,72.6
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2022,male,75.5
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2023,male,75.6
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2024,male,75.7
+TR42,"Kocaeli, Sakarya, Düzce, Bolu, Yalova",2025,male,74.7
+TR51,Ankara,2014,female,31.6
+TR51,Ankara,2015,female,31.9
+TR51,Ankara,2016,female,32.8
+TR51,Ankara,2017,female,33.5
+TR51,Ankara,2018,female,32.8
+TR51,Ankara,2019,female,34.5
+TR51,Ankara,2020,female,32.1
+TR51,Ankara,2021,female,34.2
+TR51,Ankara,2022,female,35.8
+TR51,Ankara,2023,female,37.5
+TR51,Ankara,2024,female,38.3
+TR51,Ankara,2025,female,38.0
+TR51,Ankara,2014,male,72.1
+TR51,Ankara,2015,male,73.4
+TR51,Ankara,2016,male,74.0
+TR51,Ankara,2017,male,74.1
+TR51,Ankara,2018,male,72.5
+TR51,Ankara,2019,male,71.9
+TR51,Ankara,2020,male,69.0
+TR51,Ankara,2021,male,70.9
+TR51,Ankara,2022,male,72.1
+TR51,Ankara,2023,male,72.0
+TR51,Ankara,2024,male,71.7
+TR51,Ankara,2025,male,70.1
+TR52,"Konya, Karaman",2014,female,25.7
+TR52,"Konya, Karaman",2015,female,29.0
+TR52,"Konya, Karaman",2016,female,27.4
+TR52,"Konya, Karaman",2017,female,27.8
+TR52,"Konya, Karaman",2018,female,29.8
+TR52,"Konya, Karaman",2019,female,30.5
+TR52,"Konya, Karaman",2020,female,27.9
+TR52,"Konya, Karaman",2021,female,28.8
+TR52,"Konya, Karaman",2022,female,30.2
+TR52,"Konya, Karaman",2023,female,31.7
+TR52,"Konya, Karaman",2024,female,33.1
+TR52,"Konya, Karaman",2025,female,32.5
+TR52,"Konya, Karaman",2014,male,73.3
+TR52,"Konya, Karaman",2015,male,73.4
+TR52,"Konya, Karaman",2016,male,73.3
+TR52,"Konya, Karaman",2017,male,73.7
+TR52,"Konya, Karaman",2018,male,72.8
+TR52,"Konya, Karaman",2019,male,73.1
+TR52,"Konya, Karaman",2020,male,70.1
+TR52,"Konya, Karaman",2021,male,71.8
+TR52,"Konya, Karaman",2022,male,72.7
+TR52,"Konya, Karaman",2023,male,73.3
+TR52,"Konya, Karaman",2024,male,73.3
+TR52,"Konya, Karaman",2025,male,73.7
+TR61,"Antalya, Isparta, Burdur",2014,female,38.9
+TR61,"Antalya, Isparta, Burdur",2015,female,37.8
+TR61,"Antalya, Isparta, Burdur",2016,female,39.2
+TR61,"Antalya, Isparta, Burdur",2017,female,39.3
+TR61,"Antalya, Isparta, Burdur",2018,female,40.7
+TR61,"Antalya, Isparta, Burdur",2019,female,40.6
+TR61,"Antalya, Isparta, Burdur",2020,female,37.8
+TR61,"Antalya, Isparta, Burdur",2021,female,38.7
+TR61,"Antalya, Isparta, Burdur",2022,female,41.9
+TR61,"Antalya, Isparta, Burdur",2023,female,43.1
+TR61,"Antalya, Isparta, Burdur",2024,female,42.5
+TR61,"Antalya, Isparta, Burdur",2025,female,43.2
+TR61,"Antalya, Isparta, Burdur",2014,male,73.6
+TR61,"Antalya, Isparta, Burdur",2015,male,73.7
+TR61,"Antalya, Isparta, Burdur",2016,male,74.2
+TR61,"Antalya, Isparta, Burdur",2017,male,73.9
+TR61,"Antalya, Isparta, Burdur",2018,male,72.9
+TR61,"Antalya, Isparta, Burdur",2019,male,72.9
+TR61,"Antalya, Isparta, Burdur",2020,male,69.4
+TR61,"Antalya, Isparta, Burdur",2021,male,71.2
+TR61,"Antalya, Isparta, Burdur",2022,male,72.7
+TR61,"Antalya, Isparta, Burdur",2023,male,73.5
+TR61,"Antalya, Isparta, Burdur",2024,male,73.8
+TR61,"Antalya, Isparta, Burdur",2025,male,73.1
+TR62,"Adana, Mersin",2014,female,28.3
+TR62,"Adana, Mersin",2015,female,29.9
+TR62,"Adana, Mersin",2016,female,30.1
+TR62,"Adana, Mersin",2017,female,31.1
+TR62,"Adana, Mersin",2018,female,31.9
+TR62,"Adana, Mersin",2019,female,32.2
+TR62,"Adana, Mersin",2020,female,28.5
+TR62,"Adana, Mersin",2021,female,31.3
+TR62,"Adana, Mersin",2022,female,33.4
+TR62,"Adana, Mersin",2023,female,32.3
+TR62,"Adana, Mersin",2024,female,34.2
+TR62,"Adana, Mersin",2025,female,36.0
+TR62,"Adana, Mersin",2014,male,70.7
+TR62,"Adana, Mersin",2015,male,71.8
+TR62,"Adana, Mersin",2016,male,70.2
+TR62,"Adana, Mersin",2017,male,69.1
+TR62,"Adana, Mersin",2018,male,69.2
+TR62,"Adana, Mersin",2019,male,67.4
+TR62,"Adana, Mersin",2020,male,65.8
+TR62,"Adana, Mersin",2021,male,70.0
+TR62,"Adana, Mersin",2022,male,71.2
+TR62,"Adana, Mersin",2023,male,68.9
+TR62,"Adana, Mersin",2024,male,69.8
+TR62,"Adana, Mersin",2025,male,68.5
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2014,female,19.9
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2015,female,20.5
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2016,female,26.4
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2017,female,27.0
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2018,female,29.8
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2019,female,28.4
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2020,female,25.4
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2021,female,29.1
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2022,female,30.9
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2023,female,26.5
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2024,female,30.3
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2025,female,30.8
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2014,male,67.9
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2015,male,66.8
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2016,male,66.5
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2017,male,69.7
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2018,male,70.2
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2019,male,68.7
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2020,male,63.8
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2021,male,68.0
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2022,male,69.8
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2023,male,65.2
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2024,male,70.4
+TR63,"Hatay, Kahramanmaraş, Osmaniye",2025,male,69.9
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2014,female,27.4
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2015,female,31.5
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2016,female,32.3
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2017,female,30.9
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2018,female,32.6
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2019,female,33.2
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2020,female,28.1
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2021,female,30.0
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2022,female,30.6
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2023,female,29.5
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2024,female,31.7
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2025,female,31.8
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2014,male,70.4
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2015,male,72.4
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2016,male,73.5
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2017,male,70.7
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2018,male,71.5
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2019,male,70.8
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2020,male,67.5
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2021,male,71.2
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2022,male,70.3
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2023,male,68.9
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2024,male,69.1
+TR71,"Kırıkkale, Aksaray, Niğde, Nevşehir, Kırşehir",2025,male,69.4
+TR72,"Kayseri, Sivas, Yozgat",2014,female,25.6
+TR72,"Kayseri, Sivas, Yozgat",2015,female,27.7
+TR72,"Kayseri, Sivas, Yozgat",2016,female,28.0
+TR72,"Kayseri, Sivas, Yozgat",2017,female,27.5
+TR72,"Kayseri, Sivas, Yozgat",2018,female,26.4
+TR72,"Kayseri, Sivas, Yozgat",2019,female,26.3
+TR72,"Kayseri, Sivas, Yozgat",2020,female,25.2
+TR72,"Kayseri, Sivas, Yozgat",2021,female,26.8
+TR72,"Kayseri, Sivas, Yozgat",2022,female,29.1
+TR72,"Kayseri, Sivas, Yozgat",2023,female,31.3
+TR72,"Kayseri, Sivas, Yozgat",2024,female,31.3
+TR72,"Kayseri, Sivas, Yozgat",2025,female,31.2
+TR72,"Kayseri, Sivas, Yozgat",2014,male,70.7
+TR72,"Kayseri, Sivas, Yozgat",2015,male,70.9
+TR72,"Kayseri, Sivas, Yozgat",2016,male,71.2
+TR72,"Kayseri, Sivas, Yozgat",2017,male,71.8
+TR72,"Kayseri, Sivas, Yozgat",2018,male,70.4
+TR72,"Kayseri, Sivas, Yozgat",2019,male,68.8
+TR72,"Kayseri, Sivas, Yozgat",2020,male,65.2
+TR72,"Kayseri, Sivas, Yozgat",2021,male,71.1
+TR72,"Kayseri, Sivas, Yozgat",2022,male,71.3
+TR72,"Kayseri, Sivas, Yozgat",2023,male,70.5
+TR72,"Kayseri, Sivas, Yozgat",2024,male,70.8
+TR72,"Kayseri, Sivas, Yozgat",2025,male,70.7
+TR81,"Zonguldak, Karabük, Bartın",2014,female,37.2
+TR81,"Zonguldak, Karabük, Bartın",2015,female,35.8
+TR81,"Zonguldak, Karabük, Bartın",2016,female,35.1
+TR81,"Zonguldak, Karabük, Bartın",2017,female,34.7
+TR81,"Zonguldak, Karabük, Bartın",2018,female,34.2
+TR81,"Zonguldak, Karabük, Bartın",2019,female,36.6
+TR81,"Zonguldak, Karabük, Bartın",2020,female,31.4
+TR81,"Zonguldak, Karabük, Bartın",2021,female,32.9
+TR81,"Zonguldak, Karabük, Bartın",2022,female,34.3
+TR81,"Zonguldak, Karabük, Bartın",2023,female,38.3
+TR81,"Zonguldak, Karabük, Bartın",2024,female,38.3
+TR81,"Zonguldak, Karabük, Bartın",2025,female,37.5
+TR81,"Zonguldak, Karabük, Bartın",2014,male,69.7
+TR81,"Zonguldak, Karabük, Bartın",2015,male,68.3
+TR81,"Zonguldak, Karabük, Bartın",2016,male,68.4
+TR81,"Zonguldak, Karabük, Bartın",2017,male,67.1
+TR81,"Zonguldak, Karabük, Bartın",2018,male,66.4
+TR81,"Zonguldak, Karabük, Bartın",2019,male,65.9
+TR81,"Zonguldak, Karabük, Bartın",2020,male,63.0
+TR81,"Zonguldak, Karabük, Bartın",2021,male,65.9
+TR81,"Zonguldak, Karabük, Bartın",2022,male,65.3
+TR81,"Zonguldak, Karabük, Bartın",2023,male,67.1
+TR81,"Zonguldak, Karabük, Bartın",2024,male,67.9
+TR81,"Zonguldak, Karabük, Bartın",2025,male,66.6
+TR82,"Kastamonu, Çankırı, Sinop",2014,female,39.7
+TR82,"Kastamonu, Çankırı, Sinop",2015,female,40.2
+TR82,"Kastamonu, Çankırı, Sinop",2016,female,44.2
+TR82,"Kastamonu, Çankırı, Sinop",2017,female,43.5
+TR82,"Kastamonu, Çankırı, Sinop",2018,female,43.5
+TR82,"Kastamonu, Çankırı, Sinop",2019,female,40.1
+TR82,"Kastamonu, Çankırı, Sinop",2020,female,36.8
+TR82,"Kastamonu, Çankırı, Sinop",2021,female,38.2
+TR82,"Kastamonu, Çankırı, Sinop",2022,female,40.8
+TR82,"Kastamonu, Çankırı, Sinop",2023,female,40.6
+TR82,"Kastamonu, Çankırı, Sinop",2024,female,41.2
+TR82,"Kastamonu, Çankırı, Sinop",2025,female,41.2
+TR82,"Kastamonu, Çankırı, Sinop",2014,male,67.6
+TR82,"Kastamonu, Çankırı, Sinop",2015,male,67.8
+TR82,"Kastamonu, Çankırı, Sinop",2016,male,71.1
+TR82,"Kastamonu, Çankırı, Sinop",2017,male,71.4
+TR82,"Kastamonu, Çankırı, Sinop",2018,male,70.2
+TR82,"Kastamonu, Çankırı, Sinop",2019,male,67.3
+TR82,"Kastamonu, Çankırı, Sinop",2020,male,64.8
+TR82,"Kastamonu, Çankırı, Sinop",2021,male,65.4
+TR82,"Kastamonu, Çankırı, Sinop",2022,male,66.2
+TR82,"Kastamonu, Çankırı, Sinop",2023,male,66.6
+TR82,"Kastamonu, Çankırı, Sinop",2024,male,66.9
+TR82,"Kastamonu, Çankırı, Sinop",2025,male,68.8
+TR83,"Samsun, Tokat, Çorum, Amasya",2014,female,32.7
+TR83,"Samsun, Tokat, Çorum, Amasya",2015,female,35.1
+TR83,"Samsun, Tokat, Çorum, Amasya",2016,female,36.1
+TR83,"Samsun, Tokat, Çorum, Amasya",2017,female,36.3
+TR83,"Samsun, Tokat, Çorum, Amasya",2018,female,39.9
+TR83,"Samsun, Tokat, Çorum, Amasya",2019,female,37.9
+TR83,"Samsun, Tokat, Çorum, Amasya",2020,female,33.4
+TR83,"Samsun, Tokat, Çorum, Amasya",2021,female,37.4
+TR83,"Samsun, Tokat, Çorum, Amasya",2022,female,38.5
+TR83,"Samsun, Tokat, Çorum, Amasya",2023,female,38.3
+TR83,"Samsun, Tokat, Çorum, Amasya",2024,female,37.2
+TR83,"Samsun, Tokat, Çorum, Amasya",2025,female,37.6
+TR83,"Samsun, Tokat, Çorum, Amasya",2014,male,67.8
+TR83,"Samsun, Tokat, Çorum, Amasya",2015,male,68.0
+TR83,"Samsun, Tokat, Çorum, Amasya",2016,male,69.4
+TR83,"Samsun, Tokat, Çorum, Amasya",2017,male,68.9
+TR83,"Samsun, Tokat, Çorum, Amasya",2018,male,71.2
+TR83,"Samsun, Tokat, Çorum, Amasya",2019,male,70.9
+TR83,"Samsun, Tokat, Çorum, Amasya",2020,male,67.6
+TR83,"Samsun, Tokat, Çorum, Amasya",2021,male,69.9
+TR83,"Samsun, Tokat, Çorum, Amasya",2022,male,70.6
+TR83,"Samsun, Tokat, Çorum, Amasya",2023,male,69.1
+TR83,"Samsun, Tokat, Çorum, Amasya",2024,male,68.3
+TR83,"Samsun, Tokat, Çorum, Amasya",2025,male,69.8
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2014,female,38.2
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2015,female,39.7
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2016,female,41.3
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2017,female,41.2
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2018,female,40.4
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2019,female,43.5
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2020,female,38.4
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2021,female,41.6
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2022,female,42.0
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2023,female,42.0
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2024,female,41.1
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2025,female,40.7
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2014,male,68.1
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2015,male,68.1
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2016,male,67.7
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2017,male,67.6
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2018,male,69.4
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2019,male,69.9
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2020,male,67.1
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2021,male,68.9
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2022,male,69.2
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2023,male,71.0
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2024,male,70.4
+TR90,"Trabzon, Ordu, Giresun, Rize, Artvin, Gümüşhane",2025,male,69.6
+TRA1,"Erzurum, Erzincan, Bayburt",2014,female,31.0
+TRA1,"Erzurum, Erzincan, Bayburt",2015,female,32.5
+TRA1,"Erzurum, Erzincan, Bayburt",2016,female,31.4
+TRA1,"Erzurum, Erzincan, Bayburt",2017,female,30.6
+TRA1,"Erzurum, Erzincan, Bayburt",2018,female,27.6
+TRA1,"Erzurum, Erzincan, Bayburt",2019,female,26.7
+TRA1,"Erzurum, Erzincan, Bayburt",2020,female,27.0
+TRA1,"Erzurum, Erzincan, Bayburt",2021,female,27.6
+TRA1,"Erzurum, Erzincan, Bayburt",2022,female,32.1
+TRA1,"Erzurum, Erzincan, Bayburt",2023,female,33.0
+TRA1,"Erzurum, Erzincan, Bayburt",2024,female,33.7
+TRA1,"Erzurum, Erzincan, Bayburt",2025,female,30.8
+TRA1,"Erzurum, Erzincan, Bayburt",2014,male,71.3
+TRA1,"Erzurum, Erzincan, Bayburt",2015,male,70.4
+TRA1,"Erzurum, Erzincan, Bayburt",2016,male,68.6
+TRA1,"Erzurum, Erzincan, Bayburt",2017,male,68.4
+TRA1,"Erzurum, Erzincan, Bayburt",2018,male,69.4
+TRA1,"Erzurum, Erzincan, Bayburt",2019,male,69.9
+TRA1,"Erzurum, Erzincan, Bayburt",2020,male,68.4
+TRA1,"Erzurum, Erzincan, Bayburt",2021,male,69.4
+TRA1,"Erzurum, Erzincan, Bayburt",2022,male,68.7
+TRA1,"Erzurum, Erzincan, Bayburt",2023,male,70.4
+TRA1,"Erzurum, Erzincan, Bayburt",2024,male,71.8
+TRA1,"Erzurum, Erzincan, Bayburt",2025,male,71.9
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2014,female,38.2
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2015,female,37.1
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2016,female,33.5
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2017,female,31.9
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2018,female,31.1
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2019,female,30.1
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2020,female,27.7
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2021,female,31.5
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2022,female,31.2
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2023,female,35.3
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2024,female,36.9
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2025,female,33.8
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2014,male,70.8
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2015,male,71.0
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2016,male,68.5
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2017,male,68.5
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2018,male,68.8
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2019,male,63.8
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2020,male,60.5
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2021,male,70.0
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2022,male,71.1
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2023,male,72.1
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2024,male,73.0
+TRA2,"Ağrı, Kars, Iğdır, Ardahan",2025,male,70.1
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2014,female,27.1
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2015,female,28.3
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2016,female,30.2
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2017,female,33.4
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2018,female,33.8
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2019,female,34.5
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2020,female,27.7
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2021,female,29.6
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2022,female,29.7
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2023,female,28.3
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2024,female,29.6
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2025,female,29.8
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2014,male,67.6
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2015,male,68.3
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2016,male,69.3
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2017,male,70.7
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2018,male,71.7
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2019,male,69.4
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2020,male,66.5
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2021,male,67.6
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2022,male,67.1
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2023,male,66.7
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2024,male,67.6
+TRB1,"Malatya, Elazığ, Bingöl, Tunceli",2025,male,67.0
+TRB2,"Van, Muş, Bitlis, Hakkari",2014,female,25.7
+TRB2,"Van, Muş, Bitlis, Hakkari",2015,female,26.8
+TRB2,"Van, Muş, Bitlis, Hakkari",2016,female,22.9
+TRB2,"Van, Muş, Bitlis, Hakkari",2017,female,25.5
+TRB2,"Van, Muş, Bitlis, Hakkari",2018,female,24.4
+TRB2,"Van, Muş, Bitlis, Hakkari",2019,female,27.4
+TRB2,"Van, Muş, Bitlis, Hakkari",2020,female,26.1
+TRB2,"Van, Muş, Bitlis, Hakkari",2021,female,24.9
+TRB2,"Van, Muş, Bitlis, Hakkari",2022,female,30.9
+TRB2,"Van, Muş, Bitlis, Hakkari",2023,female,30.0
+TRB2,"Van, Muş, Bitlis, Hakkari",2024,female,26.1
+TRB2,"Van, Muş, Bitlis, Hakkari",2025,female,23.9
+TRB2,"Van, Muş, Bitlis, Hakkari",2014,male,71.5
+TRB2,"Van, Muş, Bitlis, Hakkari",2015,male,67.2
+TRB2,"Van, Muş, Bitlis, Hakkari",2016,male,61.5
+TRB2,"Van, Muş, Bitlis, Hakkari",2017,male,69.6
+TRB2,"Van, Muş, Bitlis, Hakkari",2018,male,73.0
+TRB2,"Van, Muş, Bitlis, Hakkari",2019,male,74.4
+TRB2,"Van, Muş, Bitlis, Hakkari",2020,male,68.8
+TRB2,"Van, Muş, Bitlis, Hakkari",2021,male,67.8
+TRB2,"Van, Muş, Bitlis, Hakkari",2022,male,68.6
+TRB2,"Van, Muş, Bitlis, Hakkari",2023,male,66.9
+TRB2,"Van, Muş, Bitlis, Hakkari",2024,male,68.5
+TRB2,"Van, Muş, Bitlis, Hakkari",2025,male,62.5
+TRC1,"Gaziantep, Adıyaman, Kilis",2014,female,17.8
+TRC1,"Gaziantep, Adıyaman, Kilis",2015,female,18.9
+TRC1,"Gaziantep, Adıyaman, Kilis",2016,female,19.3
+TRC1,"Gaziantep, Adıyaman, Kilis",2017,female,22.7
+TRC1,"Gaziantep, Adıyaman, Kilis",2018,female,21.9
+TRC1,"Gaziantep, Adıyaman, Kilis",2019,female,24.5
+TRC1,"Gaziantep, Adıyaman, Kilis",2020,female,23.7
+TRC1,"Gaziantep, Adıyaman, Kilis",2021,female,25.9
+TRC1,"Gaziantep, Adıyaman, Kilis",2022,female,26.0
+TRC1,"Gaziantep, Adıyaman, Kilis",2023,female,25.1
+TRC1,"Gaziantep, Adıyaman, Kilis",2024,female,27.0
+TRC1,"Gaziantep, Adıyaman, Kilis",2025,female,28.6
+TRC1,"Gaziantep, Adıyaman, Kilis",2014,male,69.0
+TRC1,"Gaziantep, Adıyaman, Kilis",2015,male,68.2
+TRC1,"Gaziantep, Adıyaman, Kilis",2016,male,71.7
+TRC1,"Gaziantep, Adıyaman, Kilis",2017,male,71.6
+TRC1,"Gaziantep, Adıyaman, Kilis",2018,male,71.8
+TRC1,"Gaziantep, Adıyaman, Kilis",2019,male,70.9
+TRC1,"Gaziantep, Adıyaman, Kilis",2020,male,71.6
+TRC1,"Gaziantep, Adıyaman, Kilis",2021,male,74.0
+TRC1,"Gaziantep, Adıyaman, Kilis",2022,male,74.1
+TRC1,"Gaziantep, Adıyaman, Kilis",2023,male,71.6
+TRC1,"Gaziantep, Adıyaman, Kilis",2024,male,74.1
+TRC1,"Gaziantep, Adıyaman, Kilis",2025,male,75.9
+TRC2,"Şanlıurfa, Diyarbakır",2014,female,17.5
+TRC2,"Şanlıurfa, Diyarbakır",2015,female,20.2
+TRC2,"Şanlıurfa, Diyarbakır",2016,female,22.4
+TRC2,"Şanlıurfa, Diyarbakır",2017,female,25.6
+TRC2,"Şanlıurfa, Diyarbakır",2018,female,25.0
+TRC2,"Şanlıurfa, Diyarbakır",2019,female,24.1
+TRC2,"Şanlıurfa, Diyarbakır",2020,female,17.4
+TRC2,"Şanlıurfa, Diyarbakır",2021,female,18.1
+TRC2,"Şanlıurfa, Diyarbakır",2022,female,20.4
+TRC2,"Şanlıurfa, Diyarbakır",2023,female,22.7
+TRC2,"Şanlıurfa, Diyarbakır",2024,female,25.5
+TRC2,"Şanlıurfa, Diyarbakır",2025,female,25.5
+TRC2,"Şanlıurfa, Diyarbakır",2014,male,68.9
+TRC2,"Şanlıurfa, Diyarbakır",2015,male,68.6
+TRC2,"Şanlıurfa, Diyarbakır",2016,male,69.3
+TRC2,"Şanlıurfa, Diyarbakır",2017,male,71.3
+TRC2,"Şanlıurfa, Diyarbakır",2018,male,72.0
+TRC2,"Şanlıurfa, Diyarbakır",2019,male,69.8
+TRC2,"Şanlıurfa, Diyarbakır",2020,male,60.2
+TRC2,"Şanlıurfa, Diyarbakır",2021,male,64.4
+TRC2,"Şanlıurfa, Diyarbakır",2022,male,65.7
+TRC2,"Şanlıurfa, Diyarbakır",2023,male,64.2
+TRC2,"Şanlıurfa, Diyarbakır",2024,male,64.9
+TRC2,"Şanlıurfa, Diyarbakır",2025,male,66.6
+TRC3,"Mardin, Batman, Şırnak, Siirt",2014,female,12.3
+TRC3,"Mardin, Batman, Şırnak, Siirt",2015,female,12.2
+TRC3,"Mardin, Batman, Şırnak, Siirt",2016,female,15.0
+TRC3,"Mardin, Batman, Şırnak, Siirt",2017,female,14.8
+TRC3,"Mardin, Batman, Şırnak, Siirt",2018,female,17.8
+TRC3,"Mardin, Batman, Şırnak, Siirt",2019,female,21.4
+TRC3,"Mardin, Batman, Şırnak, Siirt",2020,female,19.7
+TRC3,"Mardin, Batman, Şırnak, Siirt",2021,female,20.8
+TRC3,"Mardin, Batman, Şırnak, Siirt",2022,female,22.6
+TRC3,"Mardin, Batman, Şırnak, Siirt",2023,female,22.8
+TRC3,"Mardin, Batman, Şırnak, Siirt",2024,female,25.3
+TRC3,"Mardin, Batman, Şırnak, Siirt",2025,female,23.6
+TRC3,"Mardin, Batman, Şırnak, Siirt",2014,male,64.3
+TRC3,"Mardin, Batman, Şırnak, Siirt",2015,male,65.9
+TRC3,"Mardin, Batman, Şırnak, Siirt",2016,male,65.0
+TRC3,"Mardin, Batman, Şırnak, Siirt",2017,male,64.4
+TRC3,"Mardin, Batman, Şırnak, Siirt",2018,male,65.7
+TRC3,"Mardin, Batman, Şırnak, Siirt",2019,male,67.7
+TRC3,"Mardin, Batman, Şırnak, Siirt",2020,male,60.0
+TRC3,"Mardin, Batman, Şırnak, Siirt",2021,male,66.4
+TRC3,"Mardin, Batman, Şırnak, Siirt",2022,male,62.1
+TRC3,"Mardin, Batman, Şırnak, Siirt",2023,male,64.4
+TRC3,"Mardin, Batman, Şırnak, Siirt",2024,male,65.9
+TRC3,"Mardin, Batman, Şırnak, Siirt",2025,male,63.2
+TR,Türkiye,2014,female,30.3
+TR,Türkiye,2015,female,31.5
+TR,Türkiye,2016,female,32.5
+TR,Türkiye,2017,female,33.6
+TR,Türkiye,2018,female,34.2
+TR,Türkiye,2019,female,34.4
+TR,Türkiye,2020,female,30.9
+TR,Türkiye,2021,female,32.8
+TR,Türkiye,2022,female,35.1
+TR,Türkiye,2023,female,35.8
+TR,Türkiye,2024,female,36.8
+TR,Türkiye,2025,female,36.2
+TR,Türkiye,2014,male,71.3
+TR,Türkiye,2015,male,71.6
+TR,Türkiye,2016,male,72.0
+TR,Türkiye,2017,male,72.5
+TR,Türkiye,2018,male,72.7
+TR,Türkiye,2019,male,72.0
+TR,Türkiye,2020,male,68.2
+TR,Türkiye,2021,male,70.3
+TR,Türkiye,2022,male,71.4
+TR,Türkiye,2023,male,71.2
+TR,Türkiye,2024,male,72.0
+TR,Türkiye,2025,male,71.3

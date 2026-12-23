@@ -11,6 +11,9 @@ convergence code, and writes:
     docs/data/texts.json        the app's texts from src/i18n.py, so the site reuses its wording
     docs/data/education.json    mean years of schooling (2011 ... 2025) and the share of
                                 university graduates by sex and age band (2011 and 2025)
+    docs/data/work.json         labour force participation rate, women and men aged 15+,
+                                for the 26 NUTS-2 regions (2014 ... 2025) and the provinces
+                                of each region
     docs/data/site.json         the years each source covers, for the source line in the menu
 
 No figure on the site is typed by hand: every number the page shows comes from
@@ -42,6 +45,7 @@ from src.boundaries import GEOJSON_FILE, _plate_from_feature  # noqa: E402
 from src.clean_gdp import N_PROVINCES, NATIONAL_CODE, ValidationError  # noqa: E402
 from src.clean_gdp_volume import REFERENCE_YEAR  # noqa: E402
 from src.clean_education import AGE_BANDS  # noqa: E402
+from src.clean_labour import N_REGIONS  # noqa: E402
 from src.i18n import TEXTS  # noqa: E402
 from src.convergence import (  # noqa: E402
     SERIES,
@@ -55,6 +59,8 @@ from src.convergence import (  # noqa: E402
 NOMINAL_FILE = ROOT / "data" / "clean" / "gdp_per_capita.csv"
 EDU_MEAN_FILE = ROOT / "data" / "clean" / "education_mean_years.csv"
 EDU_SHARE_FILE = ROOT / "data" / "clean" / "education_university_share.csv"
+WORK_RATE_FILE = ROOT / "data" / "clean" / "labour_participation.csv"
+WORK_REGION_FILE = ROOT / "data" / "clean" / "labour_regions.csv"
 REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
 OUT_DIR = ROOT / "docs" / "data"
 DOCS = ROOT / "docs"
@@ -202,6 +208,53 @@ def education_records() -> dict:
         "women_ahead": women_ahead,
         "unknown_share": unknown_share,
     }
+
+
+# --- Work (labour force participation) ------------------------------------------------------
+
+def work_records() -> dict:
+    """Labour force participation rate (%) of women and men aged 15+, per region and year.
+
+    The data is regional (26 NUTS-2 regions), not provincial: each region lists its plate
+    codes and province names, in TÜİK's order. gap = men minus women, in percentage points,
+    from the one-decimal published rates. women_below_men says, per year, whether the
+    highest women's rate of any region is below the lowest men's rate of any region.
+    """
+    rates = pd.read_csv(WORK_RATE_FILE)
+    links = pd.read_csv(WORK_REGION_FILE, dtype={"plate_code": str})
+    if rates.isna().any().any() or links.isna().any().any():
+        raise ValidationError("work: missing values")
+    if set(links["plate_code"]) != {str(i) for i in range(1, N_PROVINCES + 1)} or links["plate_code"].duplicated().any():
+        raise ValidationError("work: every province must be in exactly one region")
+    codes = set(rates["region_code"])
+    if NATIONAL_CODE not in codes or len(codes - {NATIONAL_CODE}) != N_REGIONS or set(links["region_code"]) != codes - {NATIONAL_CODE}:
+        raise ValidationError(f"work: expected {N_REGIONS} regions and Türkiye, each with its provinces")
+
+    years = sorted(int(y) for y in rates["year"].unique())
+    if years != list(range(years[0], years[-1] + 1)) or len(rates) != (N_REGIONS + 1) * len(years) * 2:
+        raise ValidationError("work: a region, year or sex is missing")
+    value = rates.set_index(["region_code", "sex", "year"])["rate"]
+
+    def unit(code: str) -> dict:
+        female = [round(float(value[(code, "female", y)]), 1) for y in years]
+        male = [round(float(value[(code, "male", y)]), 1) for y in years]
+        return {"female": female, "male": male, "gap": [round(m - f, 1) for f, m in zip(female, male)]}
+
+    # Province order inside a region: as TÜİK writes the region's name.
+    order = {}
+    for name, rows in links.groupby("region"):
+        names = [n.strip() for n in name.split(",")]
+        if sorted(names) != sorted(rows["province"]):
+            raise ValidationError(f"work: region {name!r} does not match its provinces")
+        order[rows["region_code"].iloc[0]] = (name, [rows.set_index("province").loc[n, "plate_code"] for n in names], names)
+
+    regions = [{"code": code, "name": order[code][0], "plates": order[code][1],
+                "provinces": order[code][2], **unit(code)}
+               for code in sorted(order)]
+    women_below_men = [max(r["female"][i] for r in regions) < min(r["male"][i] for r in regions)
+                       for i in range(len(years))]
+    return {"years": years, "turkey": unit(NATIONAL_CODE), "regions": regions,
+            "women_below_men": women_below_men}
 
 
 # --- Dotted map ------------------------------------------------------------------------
@@ -369,6 +422,7 @@ def main() -> int:
 
         convergence = convergence_records()
         education = education_records()
+        work = work_records()
     except (ValidationError, OSError, KeyError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
@@ -387,9 +441,11 @@ def main() -> int:
         "convergence.json": write_json(OUT_DIR / "convergence.json", convergence),
         "texts.json": write_json(OUT_DIR / "texts.json", TEXTS),
         "education.json": write_json(OUT_DIR / "education.json", education),
+        "work.json": write_json(OUT_DIR / "work.json", work),
         "site.json": write_json(OUT_DIR / "site.json", {
             "gdp_years": [years[0], years[-1]],
             "edu_years": [education["years"][0], education["years"][-1]],
+            "work_years": [work["years"][0], work["years"][-1]],
         }),
     }
     print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
@@ -398,6 +454,8 @@ def main() -> int:
           + (f"; off-grid dot for: {small}" if small else ""))
     print(f"Education: mean years {education['years'][0]}–{education['years'][-1]}, "
           f"graduate shares {education['share_years']}, age bands {education['bands']}")
+    print(f"Work: {len(work['regions'])} regions + Türkiye, {work['years'][0]}–{work['years'][-1]}, "
+          f"{sum(len(r['plates']) for r in work['regions'])} provinces in the regions")
     for name, size in sizes.items():
         print(f"Wrote docs/data/{name} ({size / 1024:.1f} KB)")
     return 0
