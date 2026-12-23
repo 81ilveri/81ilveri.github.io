@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 İl: veri ve yöntem</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/method-page.js"></script>
+</head>
+<body>
+<div class="app">
+
+<nav class="side" data-t-aria="pages" aria-label="Sayfalar">
+  <div class="brand" data-t="brand">81 İl</div>
+  <div class="tagline" data-t="tagline"></div>
+  <div class="side-links">
+    <a data-page="index.html" href="index.html" data-t="nav_map">Harita</a>
+    <a data-page="convergence.html" href="convergence.html" data-t="nav_convergence">Yakınsama</a>
+    <div class="side-current"><a data-page="method.html" href="method.html" aria-current="page" data-t="nav_method">Veri ve yöntem</a></div>
+  </div>
+  <div class="side-foot">
+    <span data-source></span>
+    <p class="credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span><br><a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></p>
+    <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+  </div>
+</nav>
+
+<div class="page">
+  <header class="top top-plain">
+    <div class="top-bar">
+      <div class="brand" data-t="brand">81 İl</div>
+      <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+    </div>
+  </header>
+
+  <main class="content doc">
+    <section class="card intro">
+      <h1 data-t="method_title"></h1>
+      <p class="lead" data-t="method_intro"></p>
+    </section>
+
+    <section class="card" aria-labelledby="src-h">
+      <h2 id="src-h" data-t="m_sources"></h2>
+      <ul class="facts" id="sources"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="def-h">
+      <h2 id="def-h" data-t="m_definitions"></h2>
+      <ul class="facts" id="definitions"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="nr-h">
+      <h2 id="nr-h" data-t="m_nominal_real"></h2>
+      <p data-t="nr_explain"></p>
+      <p class="example" id="kirikkale"></p>
+    </section>
+
+    <section class="card" aria-labelledby="meth-h">
+      <h2 id="meth-h" data-t="m_methods"></h2>
+      <p data-t="sigma_explain"></p>
+      <p data-t="beta_table_note"></p>
+    </section>
+
+    <section class="card" aria-labelledby="lim-h">
+      <h2 id="lim-h" data-t="m_limits"></h2>
+      <div id="limits"></div>
+    </section>
+  </main>
+
+  <footer class="phone-credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span> · <a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></footer>
+
+  <nav class="bottom" data-t-aria="pages" aria-label="Sayfalar">
+    <a data-page="index.html" href="index.html" data-t="nav_map">Harita</a>
+    <a data-page="convergence.html" href="convergence.html" data-t="nav_convergence">Yakınsama</a>
+    <a data-page="method.html" href="method.html" aria-current="page" data-t="nav_method_short">Yöntem</a>
+  </nav>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 İl: yakınsama</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/convergence-page.js"></script>
+</head>
+<body>
+<div class="app">
+
+<nav class="side" data-t-aria="pages" aria-label="Sayfalar">
+  <div class="brand" data-t="brand">81 İl</div>
+  <div class="tagline" data-t="tagline"></div>
+  <div class="side-links">
+    <a data-page="index.html" href="index.html" data-t="nav_map">Harita</a>
+    <div class="side-current"><a data-page="convergence.html" href="convergence.html" aria-current="page" data-t="nav_convergence">Yakınsama</a></div>
+    <a data-page="method.html" href="method.html" data-t="nav_method">Veri ve yöntem</a>
+  </div>
+  <div class="side-foot">
+    <span data-source></span>
+    <p class="credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span><br><a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></p>
+    <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+  </div>
+</nav>
+
+<div class="page">
+  <header class="top">
+    <div class="top-bar">
+      <div class="brand" data-t="brand">81 İl</div>
+      <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
+    </div>
+    <section class="controls series-controls" data-t-aria="series_label" aria-label="Seri">
+      <div class="seg basis" role="group" data-t-aria="series_label" aria-label="Seri">
+        <button type="button" data-series="nominal" data-t="series_short_nominal">Nominal</button>
+        <button type="button" data-series="real" data-t="series_short_real">Reel</button>
+      </div>
+      <p class="series-note" data-t="series_note"></p>
+    </section>
+  </header>
+
+  <main class="content doc">
+    <section class="card intro">
+      <h1 data-t="conv_title"></h1>
+      <p class="lead" data-t="conv_intro"></p>
+    </section>
+
+    <section class="card brief" id="brief" aria-labelledby="brief-h" hidden>
+      <h2 id="brief-h" data-t="brief_title">Kısaca</h2>
+      <ul class="facts" id="brief-list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="sigma-h">
+      <h2 id="sigma-h" data-t="sigma_heading"></h2>
+      <p data-t="sigma_explain"></p>
+      <p id="sigma-summary"></p>
+      <div class="legend-row" aria-hidden="true">
+        <span><span class="line-key key-deep"></span><span data-t="sigma_sd_log"></span></span>
+        <span><span class="line-key key-lo"></span><span data-t="sigma_cv"></span></span>
+      </div>
+      <div class="chart" id="sigma-chart"><p class="axis-y" data-t="sigma_axis"></p><svg role="img"></svg><p class="axis-x" data-t="axis_year"></p><div class="chart-tip" aria-hidden="true" hidden></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="beta-h">
+      <h2 id="beta-h" data-t="beta_heading"></h2>
+      <p data-t="beta_explain"></p>
+      <div class="seg tabs in-card" role="group" id="periods" data-t-aria="beta_period_label" aria-label="Grafikteki dönem"></div>
+      <div class="chart" id="beta-chart"><p class="axis-y" data-t="beta_y"></p><svg role="img"></svg><p class="axis-x" id="beta-x"></p><div class="chart-tip" aria-hidden="true" hidden></div></div>
+      <h3 data-t="beta_table_heading"></h3>
+      <button type="button" class="table-toggle" aria-expanded="false" aria-controls="beta-table"></button>
+      <div class="table-wrap collapsed" tabindex="0" id="beta-table"></div>
+      <p class="small" data-t="beta_table_note"></p>
+    </section>
+
+    <section class="card" aria-labelledby="nr-h">
+      <h2 id="nr-h" data-t="nr_heading"></h2>
+      <p data-t="nr_explain"></p>
+      <p id="nr-sigma"></p>
+      <button type="button" class="table-toggle" aria-expanded="false" aria-controls="nr-table"></button>
+      <div class="table-wrap collapsed" tabindex="0" id="nr-table"></div>
+      <div id="nr-readings"></div>
+      <div class="small caveats" id="nr-caveats"></div>
+    </section>
+
+    <section class="card" aria-labelledby="mig-h">
+      <h2 id="mig-h" data-t="mig_heading"></h2>
+      <p data-t="mig_explain"></p>
+      <button type="button" class="table-toggle" aria-expanded="false" aria-controls="mig-table"></button>
+      <div class="table-wrap collapsed" tabindex="0" id="mig-table"></div>
+      <p id="mig-reading"></p>
+    </section>
+
+    <section class="card dark" aria-labelledby="price-h">
+      <h2 id="price-h" data-t="price_heading"></h2>
+      <p class="pill-note" id="price-preliminary"></p>
+      <p data-t="price_intro"></p>
+      <p id="price-reading"></p>
+      <p class="small" data-t="price_limits"></p>
+    </section>
+
+    <section class="card notes" aria-labelledby="notes-h">
+      <h2 id="notes-h" data-t="notes_heading"></h2>
+      <div id="notes"></div>
+    </section>
+  </main>
+
+  <footer class="phone-credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span> · <a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></footer>
+
+  <nav class="bottom" data-t-aria="pages" aria-label="Sayfalar">
+    <a data-page="index.html" href="index.html" data-t="nav_map">Harita</a>
+    <a data-page="convergence.html" href="convergence.html" aria-current="page" data-t="nav_convergence">Yakınsama</a>
+    <a data-page="method.html" href="method.html" data-t="nav_method_short">Yöntem</a>
+  </nav>
+</div>
+
+</div>
+</body>
+</html>

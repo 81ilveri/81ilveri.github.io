@@ -8,6 +8,7 @@ convergence code, and writes:
     docs/data/provinces.json    per-province values, one array per series (2004 ... 2025)
     docs/data/map.json          the dotted map: dot positions and the province of each dot
     docs/data/convergence.json  sigma, beta and population results, nominal and real
+    docs/data/texts.json        the app's texts from src/i18n.py, so the site reuses its wording
 
 No figure on the site is typed by hand: every number the page shows comes from
 these files. The script stops with an error if a check fails, and writes nothing.
@@ -36,6 +37,7 @@ if __package__ in (None, ""):
 from src.boundaries import GEOJSON_FILE, _plate_from_feature  # noqa: E402
 from src.clean_gdp import N_PROVINCES, NATIONAL_CODE, ValidationError  # noqa: E402
 from src.clean_gdp_volume import REFERENCE_YEAR  # noqa: E402
+from src.i18n import TEXTS  # noqa: E402
 from src.convergence import (  # noqa: E402
     SERIES,
     all_beta_results,
@@ -229,8 +231,8 @@ def convergence_records() -> dict:
                 "start": b.start, "end": b.end, "n": b.n,
                 "beta": _num(b.beta), "ci_low": _num(b.ci_low), "ci_high": _num(b.ci_high),
                 "p": _num(b.p_value), "r2": _num(b.r2), "intercept": _num(b.intercept), "lambda": _num(b.lam),
-                # scatter points: plate, starting index, average annual log growth
-                "points": [[p.plate_code, _num(p.rel_start, 5), _num(p.growth, 5)]
+                # scatter points: province, index at start and end, average annual log growth
+                "points": [[p.province, _num(p.rel_start, 5), _num(p.rel_end, 5), _num(p.growth, 5)]
                            for p in b.points.itertuples()],
             } for b in all_beta_results(df, column)],
         }
@@ -276,6 +278,7 @@ def main() -> int:
         "provinces.json": write_json(OUT_DIR / "provinces.json", provinces),
         "map.json": write_json(OUT_DIR / "map.json", map_data),
         "convergence.json": write_json(OUT_DIR / "convergence.json", convergence),
+        "texts.json": write_json(OUT_DIR / "texts.json", TEXTS),
     }
     print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
     small = ", ".join(next(p["name"] for p in provinces["provinces"] if p["plate"] == a) for a in added)

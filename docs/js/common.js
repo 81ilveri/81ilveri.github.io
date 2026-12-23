@@ -7,7 +7,24 @@ export const LANGS = ["tr", "en"];
 export function t(lang, key, values = {}) {
   const text = TEXTS[lang][key];
   if (text === undefined) throw new Error(`missing text: ${lang}.${key}`);
-  return text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  // as in src/i18n.py: "p = < 0,001" reads oddly, write "p < 0,001"
+  return text.replace(/\{(\w+)\}/g, (_, name) => values[name]).replace("p = <", "p <");
+}
+
+// Add the texts of src/i18n.py (docs/data/texts.json). Texts of the site itself win
+// where both have the same key.
+export function addTexts(more) {
+  for (const lang of LANGS) TEXTS[lang] = { ...more[lang], ...TEXTS[lang] };
+}
+
+// The i18n texts use a little Markdown: **bold** and "- " list lines.
+export function markdown(text) {
+  const inline = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const lines = text.split("\n");
+  if (lines.every((l) => l.startsWith("- "))) {
+    return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
+  }
+  return lines.map(inline).join("<br>");
 }
 
 // 1142649 -> "1.142.649" (tr) / "1,142,649" (en); 4.32 with 1 decimal -> "4,3" / "4.3".
@@ -18,6 +35,23 @@ export function formatNumber(value, lang, decimals = 0) {
   const point = lang === "tr" ? "," : ".";
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
   return (value < 0 ? "-" : "") + grouped + (fraction ? point + fraction : "");
+}
+
+// Same rules as src/i18n.py: Turkish writes the % sign first (-%0,16), English after (-0.16%).
+export function formatPercent(value, lang, decimals = 1) {
+  const number = formatNumber(Math.abs(value) * 100, lang, decimals);
+  const sign = value < 0 ? "-" : "";
+  // U+2060 (word joiner) keeps "-%27,4" on one line: browsers may break after a hyphen
+  return lang === "tr" ? `${sign}${sign ? "\u2060" : ""}%${number}` : `${sign}${number}%`;
+}
+
+export function formatInterval(low, high, lang, decimals = 4) {
+  const sep = lang === "tr" ? "; " : ", ";
+  return `[${formatNumber(low, lang, decimals)}${sep}${formatNumber(high, lang, decimals)}]`;
+}
+
+export function formatPValue(p, lang) {
+  return p < 0.001 ? `< ${formatNumber(0.001, lang, 3)}` : formatNumber(p, lang, 3);
 }
 
 export function escapeHtml(text) {

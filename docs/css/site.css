@@ -294,3 +294,136 @@ button, select { cursor: pointer; }
 @media (min-width: 800px) and (max-width: 1179px) {
   #map { max-width: 620px; margin: 0 auto; }
 }
+
+/* === Text pages: Convergence, Data and method ========================================= */
+
+.content.doc { flex-direction: column; align-items: stretch; gap: 28px; }
+.top-plain { display: none; }
+.series-controls { align-items: center; }
+.series-controls .basis { flex: 0 1 360px; }
+.series-note { flex: 1 1 300px; margin: 0; font-size: 16px; line-height: 1.4; color: var(--soft); font-weight: 400; }
+
+.card { background: var(--card); border-radius: 32px; padding: 32px; min-width: 0; }
+.card h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; }
+.card h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; font-weight: 600; }
+.card h3 { margin: 28px 0 10px; font-size: 20px; font-weight: 600; }
+.card p, .card li { line-height: 1.5; max-width: 74ch; }
+.card p { margin: 0 0 14px; }
+.card p:last-child { margin-bottom: 0; }
+.card .lead { margin-top: 10px; font-size: 19px; color: var(--soft); }
+.card .small, .card .caveats { font-size: 16px; color: var(--soft); }
+.card ul { margin: 0 0 14px; padding-left: 22px; }
+.card li + li { margin-top: 8px; }
+.card strong { font-weight: 600; }
+.facts { list-style: none; padding: 0 !important; }
+.facts li { position: relative; padding-left: 22px; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; border-radius: 5px; background: var(--hi); }
+.example { margin-top: 18px !important; padding: 18px 22px; background: var(--pill); border-radius: 22px; }
+
+.card.dark { --focus: #FFFFFF; background: var(--deep); color: #FFFFFF; }
+.card.dark .small { color: var(--onDeep); }
+.pill-note { display: inline-block; background: var(--hi); color: var(--ink); border-radius: 18px; padding: 8px 16px; font-size: 16px; }
+
+.seg.in-card { display: inline-flex; flex-wrap: wrap; background: var(--pill); border-radius: 24px; padding: 4px; margin: 6px 0 18px; }
+.seg.in-card button { min-height: 44px; border-radius: 22px; font-size: 17px; padding: 0 16px; }
+
+/* tables: scroll inside their own box on narrow screens, never the page */
+.table-wrap { overflow-x: auto; margin: 4px 0 16px; border-radius: 18px; border: 2px solid var(--pill); }
+.table-wrap:focus-visible { outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 14px; text-align: right; white-space: nowrap; }
+thead th { font-weight: 500; color: var(--soft); background: var(--pill); }
+tbody th { text-align: left; font-weight: 600; }
+thead th:first-child { text-align: left; }
+tbody tr + tr > * { border-top: 2px dashed var(--line); }
+
+/* charts */
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 4px 0 8px; font-size: 16px; color: var(--soft); }
+.legend-row > span { display: flex; align-items: center; gap: 8px; }
+.line-key { width: 22px; height: 4px; border-radius: 2px; }
+.key-deep { background: var(--deep); }
+.key-lo { background: var(--lo); }
+.chart { position: relative; margin: 6px 0 18px; }
+.chart svg { display: block; width: 100%; touch-action: manipulation; }
+.chart .axis-y { margin: 0 0 6px; font-size: 15px; color: var(--soft); }
+.chart .axis-x { margin: 4px 0 0; font-size: 15px; color: var(--soft); text-align: center; }
+.chart .grid { stroke: var(--pill); stroke-width: 1.5; }
+.chart .ref { stroke: var(--soft); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.chart .tick { font-size: 14px; fill: var(--soft); font-family: inherit; }
+.chart .series { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart .series.deep { stroke: var(--deep); }
+.chart .series.lo { stroke: var(--lo); }
+.chart .dot.deep { fill: var(--deep); }
+.chart .dot.lo { fill: var(--lo); }
+.chart .pt { fill: var(--deep); fill-opacity: 0.72; stroke: #FFFFFF; stroke-width: 1; }
+.chart .fit { stroke: var(--lo); stroke-width: 3.5; stroke-linecap: round; }
+.chart-tip {
+  position: absolute; z-index: 2; pointer-events: none;
+  background: var(--ink); color: #FFFFFF;
+  border-radius: 12px; padding: 8px 12px;
+  font-size: 15px; line-height: 1.35; white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+@media (max-width: 799px) {
+  .content.doc { gap: 20px; }
+  .top-plain { display: block; padding-bottom: 20px; }
+  .series-controls { display: block; }
+  .series-controls .basis { margin-top: 16px; }
+  .series-note { margin-top: 10px; color: var(--onDeep); font-size: 15px; }
+  .card { border-radius: 28px; padding: 22px 20px; }
+  .card h1 { font-size: 28px; }
+  .card h2 { font-size: 22px; }
+  .card h3 { font-size: 18px; }
+  .card .lead { font-size: 17px; }
+  .seg.in-card { display: flex; }
+  .seg.in-card button { flex: 1 1 40%; font-size: 15px; padding: 0 8px; }
+  th, td { padding: 10px 12px; font-size: 15px; }
+  .example { padding: 16px 18px; }
+}
+
+.caveats { margin-top: 18px; }
+
+/* Phones: each table row becomes a small card, so nothing scrolls sideways. */
+@media (max-width: 799px) {
+  .table-wrap { border: 0; border-radius: 0; overflow: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap th, .table-wrap td { display: block; }
+  .table-wrap thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .table-wrap tbody tr { background: var(--pill); border-radius: 18px; padding: 12px 16px; }
+  .table-wrap tbody tr + tr { margin-top: 10px; }
+  .table-wrap tbody tr + tr > * { border-top: 0; }
+  .table-wrap tbody th { padding: 0 0 6px; font-size: 17px; }
+  .table-wrap td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; white-space: normal; }
+  .table-wrap td::before { content: attr(data-label); color: var(--soft); text-align: left; }
+}
+
+/* Credit: side menu on desktop, page footer on phones */
+.credit { margin: 14px 0 0; }
+.credit a { text-decoration: underline; text-underline-offset: 3px; }
+.phone-credit { display: none; }
+
+/* "In short" box on the convergence page */
+.card.brief { background: var(--hi); }
+.card.brief .facts li::before { background: var(--deep); }
+.card.brief li { font-size: 18px; }
+
+/* chart axis titles span the whole chart (centred under the plot area by JS) */
+.chart .axis-x, .chart .axis-y { max-width: none; }
+
+/* table toggle: only on phones */
+.table-toggle { display: none; }
+
+@media (max-width: 799px) {
+  .phone-credit { display: block; padding: 0 20px 24px; text-align: center; font-size: 15px; color: var(--soft); }
+  .phone-credit a { color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
+  .card.brief li { font-size: 17px; }
+  .table-toggle {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 48px; margin: 4px 0 12px; border: 2px solid var(--deep); border-radius: 24px;
+    background: var(--card); color: var(--deep); font-size: 16px; font-weight: 600;
+  }
+  .table-toggle[aria-expanded="true"] { background: var(--deep); color: #FFFFFF; }
+  .table-wrap.collapsed { display: none; }
+}
