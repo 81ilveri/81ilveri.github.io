@@ -246,10 +246,12 @@ function attachTip(box, points, html) {
     if (!best) { tip.hidden = true; return; }
     tip.innerHTML = html(best);
     tip.hidden = false;
+    // SVG elements have no offsetLeft/offsetTop, so measure both boxes instead
+    const frame = box.getBoundingClientRect();
     const half = tip.offsetWidth / 2;
-    const left = Math.min(Math.max(best.x + svg.offsetLeft, half + 4), box.clientWidth - half - 4);
+    const left = Math.min(Math.max(best.x + rect.left - frame.left, half + 4), box.clientWidth - half - 4);
     tip.style.left = `${left}px`;
-    tip.style.top = `${best.y + svg.offsetTop}px`;
+    tip.style.top = `${best.y + rect.top - frame.top}px`;
   };
   svg.onpointermove = show;
   svg.onclick = show;

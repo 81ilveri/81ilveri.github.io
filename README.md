@@ -1,6 +1,6 @@
 # 81 İl: Regional Inequality in Türkiye's 81 Provinces
 
-**Site: https://mehmet4uzun.github.io/81il/** (Turkish by default, English with the TR / EN switch)
+**Site: https://81ilveri.github.io/** (Turkish by default, English with the TR / EN switch)
 
 An interactive map comparing Türkiye's 81 provinces on two topics, from official TÜİK data:
 

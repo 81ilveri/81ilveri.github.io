@@ -2,7 +2,7 @@
 // depends on it: if it is blocked or fails, the site works as usual.
 // - counts each page once per load; later changes of the address (province, year,
 //   topic) use history.replaceState, which GoatCounter does not count
-// - sends the path only (/81il/index.html), never the ?... part (see below)
+// - sends the path only (e.g. /index.html), never the ?... part (see below)
 // - not loaded at all on this computer (localhost) or from a file
 (function () {
   var ENDPOINT = "https://81il.goatcounter.com/count";

@@ -61,7 +61,7 @@ DOCS = ROOT / "docs"
 
 # The published address of the site. Change it here only: this script writes it into the
 # link-preview tags (og:url, og:image) of every page. The README links to it as well.
-SITE_URL = "https://mehmet4uzun.github.io/81il/"
+SITE_URL = "https://81ilveri.github.io/"
 PAGES = {"index.html": "", "convergence.html": "convergence.html", "method.html": "method.html"}
 
 # Drawing of the dotted map, in SVG units (same frame as design/desktop.html).
