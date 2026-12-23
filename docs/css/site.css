@@ -447,8 +447,13 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
 
 /* === Map page: topic switch and the education topic ==================================== */
 
-.topic { flex: 0 1 auto; background: var(--pill); border-radius: 28px; padding: 6px; }
-.topic button { min-height: 44px; border-radius: 22px; font-size: 18px; padding: 0 22px; }
+/* four categories, icon + name (design/CATEGORIES.md) */
+.topic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.topic button { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topic svg {
+  width: 22px; height: 22px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
 .edu-view { flex: 1 1 420px; }
 .edu-view button { flex: 1 1 auto; padding: 0 14px; line-height: 1.15; }
 
@@ -478,15 +483,24 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
 .list.edu-sex .idx { width: 84px; }
 
 @media (min-width: 800px) {
-  /* topic on its own line above the provinces, so the header keeps its height across topics */
-  .topic { flex: 1 0 100%; display: flex; justify-content: flex-start; background: none; padding: 0; gap: 6px; }
-  .topic button { flex: 0 0 auto; background: var(--pill); }
+  /* categories on their own line above the provinces, so the header keeps its height */
+  .topic { flex: 1 0 100%; width: 100%; }
+  .topic button {
+    min-height: 64px; border-radius: 20px; background: var(--pill);
+    font-size: 21px; font-weight: 600; justify-content: flex-start; padding: 0 22px;
+  }
   .topic button[aria-pressed="true"] { background: var(--deep); }
+  .topic svg { width: 27px; height: 27px; }
 }
 
 @media (max-width: 799px) {
-  .topic { margin-top: 16px; display: flex; background: var(--deeper); border-radius: 26px; padding: 4px; }
-  .topic button { flex: 1; font-size: 16px; color: #FFFFFF; }
+  /* phone: icon above the name */
+  .topic { margin-top: 16px; gap: 4px; background: var(--deeper); border-radius: 26px; padding: 4px; }
+  .topic button {
+    flex-direction: column; justify-content: center; gap: 3px;
+    min-height: 62px; border-radius: 20px; padding: 6px 2px;
+    font-size: 14px; font-weight: 500; color: #FFFFFF;
+  }
   .topic button[aria-pressed="true"] { background: var(--ground); color: var(--ink); font-weight: 600; }
   .edu-view button { font-size: 15px; padding: 4px 10px; }
   .bars { padding: 22px 20px 0; gap: 14px; }
@@ -560,4 +574,10 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
   .list.work .who .name { font-size: 16px; }
   .list.work .idx { width: 66px; }
   .list.work .idx .big { font-size: 19px; }
+}
+
+/* Medium screens: four categories side by side do not fit with the name next to the icon */
+@media (min-width: 800px) and (max-width: 1179px) {
+  .topic button { flex-direction: column; justify-content: center; gap: 4px; min-height: 68px; padding: 8px 6px; font-size: 17px; }
+  .topic svg { width: 24px; height: 24px; }
 }

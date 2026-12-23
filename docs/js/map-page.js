@@ -1,9 +1,10 @@
-// Map page: two provinces compared, dotted map, ranking list. Three topics:
-// - Üretim (gdp): GDP per capita, data/provinces.json
+// Map page: two provinces compared, dotted map, ranking list. Four categories ("topics"):
+// - Ekonomi (gdp, called Üretim before): GDP per capita, data/provinces.json
 // - Eğitim (edu): mean years of schooling, or university graduates by sex, data/education.json
 // - Çalışma (work): labour force participation of women and men, data/work.json. The split by
 //   sex is published for 26 regions, not by province, so this topic compares no provinces: it
 //   shows Türkiye, or the one region the visitor picks ("İlini bul", the map or the list).
+// - Sağlık (health): doctors or hospital beds per 100,000 people, data/health.json
 // Every number comes from the JSON files written by src/export_web.py.
 
 import {
@@ -16,6 +17,8 @@ const LOW = 50;           // GDP dot colours: below half the Türkiye average ..
 const HIGH = 100;         // ... between half and the average, above the average
 const YEARS_BELOW = 10;   // education, mean years: "up to 1 year below Türkiye", in tenths of a year
 const MEN_AHEAD = 5;      // education, by sex: men ahead by this many points or more -> pink
+const HEALTH_LOW = 2 / 3; // health: below two thirds of the Türkiye value -> pink
+const HEALTH_DIGITS = { doctors: 1, beds: 0 };   // health: decimals shown (and compared)
 const { RATE_STEP, GAP_STEP, HALF } = WORK_SCALE;   // work: colour steps and the pink/mint limit
 const PINK = [242, 120, 154];   // var(--lo)
 const MINT = [147, 221, 185];   // var(--hi)
@@ -28,10 +31,11 @@ const phone = matchMedia("(max-width: 799px)");
 
 const $ = (id) => document.getElementById(id);
 
-let P, M, E, W, S, state;
+let P, M, E, W, H, S, state;
 const byPlate = new Map();   // GDP records
 const eduBy = new Map();     // education records
 const regionOf = new Map();  // work: plate -> its region record
+const healthBy = new Map();  // health records
 const workScale = {};        // work: colour bins {rate, gap}: [{from, to, colour}], and sparkline ranges
 const sparkRange = {};       // per series: [min, max] over all provinces and years
 
@@ -42,10 +46,13 @@ const isEdu = () => state.topic === "edu";
 const isSex = () => isEdu() && state.edu === "sex";
 const isWork = () => state.topic === "work";
 const WORK_VIEWS = ["female", "male", "gap"];
+const isHealth = () => state.topic === "health";
+const HEALTH_VIEWS = ["doctors", "beds"];
 
 // The years the current view can show.
 function years() {
   if (isWork()) return W.years;
+  if (isHealth()) return H.years;
   if (!isEdu()) return P.years;
   return state.edu === "sex" ? E.share_years : E.years;
 }
@@ -61,13 +68,14 @@ function readState() {
   const age = Object.keys(AGE_PARAM).find((band) => AGE_PARAM[band] === q.get("age"));
   state = {
     lang: langFromURL(),
-    topic: ["edu", "work"].includes(q.get("topic")) ? q.get("topic") : "gdp",
+    topic: ["edu", "work", "health"].includes(q.get("topic")) ? q.get("topic") : "gdp",
     a, b,
     year: Number(q.get("year")),
     basis: q.get("basis") === "real" ? "real" : "current",
     edu: q.get("view") === "sex" ? "sex" : "years",
     work: WORK_VIEWS.includes(q.get("view")) ? q.get("view") : "female",
     place: valid(q.get("place")) ? q.get("place") : null,   // work: the chosen province, or none
+    health: HEALTH_VIEWS.includes(q.get("view")) ? q.get("view") : "doctors",
     age: E.bands.includes(age) ? age : E.bands[0],
     view: ["top", "bottom", "all"].includes(q.get("list")) ? q.get("list") : "top",
   };
@@ -81,6 +89,8 @@ function writeURL() {
     q = new URLSearchParams({ lang: state.lang, topic: "work", view: state.work });
     if (state.place) q.set("place", state.place);
     for (const [k, v] of [["a", state.a], ["b", state.b], ["year", state.year]]) q.set(k, v);
+  } else if (isHealth()) {
+    q = new URLSearchParams({ lang: state.lang, topic: "health", view: state.health, a: state.a, b: state.b, year: state.year });
   } else if (!isEdu()) {
     q = new URLSearchParams({ lang: state.lang, a: state.a, b: state.b, year: state.year, basis: state.basis });
   } else {
@@ -123,6 +133,10 @@ const grad = (plate) => {
   const g = eduBy.get(plate).grad[state.age];
   return { f: g.female[yearIndex()], m: g.male[yearIndex()] };
 };
+// health: per 100,000 people, in the current view; shown (and compared) at HEALTH_DIGITS
+const hval = (plate, key = state.health) => (plate === "TR" ? H.turkey : healthBy.get(plate))[key][yearIndex()];
+const hround = (value) => Number(value.toFixed(HEALTH_DIGITS[state.health]));
+const hfmt = (value) => formatNumber(value, state.lang, HEALTH_DIGITS[state.health]);
 // work: the value of a region in the current view (or another one), in %, or points for the gap
 const rate = (region, key = state.work) => region[key][yearIndex()];
 const pct = (value) => formatPercent(value / 100, state.lang, 1);
@@ -136,6 +150,12 @@ const signed = (value) => (value > 0 ? "+" : value < 0 ? "\u2212" : "") + format
 
 // Dot colour class for a province in the current view: "lo", "mid" or "hi".
 function colourClass(plate) {
+  if (isHealth()) {
+    // against Türkiye in the same year: average or above, below, below two thirds
+    const v = hround(hval(plate));
+    const tr = hround(hval("TR"));
+    return v >= tr ? "hi" : v < tr * HEALTH_LOW ? "lo" : "mid";
+  }
   if (!isEdu()) {
     const v = index(byPlate.get(plate))[yearIndex()];
     return v < LOW ? "lo" : v <= HIGH ? "mid" : "hi";
@@ -181,6 +201,10 @@ function ranked() {
     const key = state.work;
     return [...W.regions].sort((x, y) => y[key][i] - x[key][i] || x.name.localeCompare(y.name, "tr"));
   }
+  if (isHealth()) {
+    const key = state.health;
+    return [...H.provinces].sort((x, y) => y[key][i] - x[key][i] || x.name.localeCompare(y.name, "tr"));
+  }
   if (!isEdu()) return [...P.provinces].sort((x, y) => index(y)[i] - index(x)[i]);
   const byName = (x, y) => x.name.localeCompare(y.name, "tr");
   if (state.edu === "years") {
@@ -194,7 +218,8 @@ function ranked() {
 
 function render() {
   const lang = state.lang;
-  const [shellYears, sourceKey] = isWork() ? [W.years, "source_work"] : isEdu() ? [E.years, "source_edu"] : [P.years, "source"];
+  const [shellYears, sourceKey] = isWork() ? [W.years, "source_work"] : isHealth() ? [H.years, "source_health"]
+    : isEdu() ? [E.years, "source_edu"] : [P.years, "source"];
   applyShell(lang, shellYears, (l) => set({ lang: l }), sourceKey, S);
   document.title = t(lang, "title_map");
   renderControls();
@@ -224,10 +249,12 @@ function renderControls() {
   press("[data-basis]", "basis", state.basis);
   press("[data-edu]", "edu", state.edu);
   press("[data-work]", "work", state.work);
+  press("[data-health]", "health", state.health);
   press("[data-view]", "view", state.view);
   $("basis-seg").hidden = state.topic !== "gdp";
   $("edu-seg").hidden = !isEdu();
   $("work-seg").hidden = !isWork();
+  $("health-seg").hidden = !isHealth();
   // work: one "find your province" selector instead of the two provinces
   $("pair").hidden = isWork();
   $("find").hidden = !isWork();
@@ -264,10 +291,10 @@ function renderControls() {
   if (isWork()) {
     renderRamp();
   } else {
-    const legend = !isEdu() ? "legend" : state.edu === "years" ? "edu_legend" : "sex_legend";
+    const legend = isHealth() ? "health_legend" : !isEdu() ? "legend" : state.edu === "years" ? "edu_legend" : "sex_legend";
     for (const part of ["lo", "mid", "hi"]) $(`legend-${part}`).textContent = t(lang, `${legend}_${part}`);
   }
-  const note = isWork() ? "work_note" : !isEdu() ? "list_note" : state.edu === "years" ? "edu_note" : "sex_note";
+  const note = isWork() ? "work_note" : isHealth() ? `health_note_${state.health}` : !isEdu() ? "list_note" : state.edu === "years" ? "edu_note" : "sex_note";
   $("list-note").textContent = t(lang, note);
 }
 
@@ -300,11 +327,14 @@ function renderCompare() {
   $("ratio-box").hidden = isSex() || isWork();
   $("real-note").hidden = true;
   $("work-def").hidden = !isWork();
+  $("health-def").hidden = !isHealth();
+  $("visits-note").hidden = true;
   $("work-panel").hidden = !isWork();
   $("work-finding").hidden = true;
   document.querySelector(".compare").classList.toggle("work", isWork());
   if (isWork()) return renderWorkPanel();
   if (isSex()) return renderBars();
+  if (isHealth()) return renderHealthCompare(a, b);
 
   if (isEdu()) {
     // mean years: the higher province first, and the difference in years
@@ -368,6 +398,35 @@ function renderBars() {
   $("bars").innerHTML = `<p class="bars-title">${t(lang, "sex_title", { age, year: state.year })}</p>`
     + group(state.a) + group(state.b);
   $("sex-note").textContent = aheadSentence();
+}
+
+// Health: the higher province first, its value per 100,000 people, and the ratio ("2,4 kat").
+// Doctors view: one line on visits per doctor, for Türkiye as a whole (not by province).
+function renderHealthCompare(a, b) {
+  const lang = state.lang;
+  const key = state.health;
+  $("health-def").innerHTML = escapeHtml(t(lang, "health_def"))
+    + (key === "beds" ? ` ${escapeHtml(t(lang, "health_def_beds"))}` : "");
+  const [hi, lo] = hval(a.plate) >= hval(b.plate) ? [a, b] : [b, a];
+  for (const [id, p] of [["cmp-hi", hi], ["cmp-lo", lo]]) {
+    const box = $(id);
+    box.querySelector(".cmp-name").textContent = p.name;
+    box.querySelector(".cmp-val").textContent = t(lang, `health_value_${key}`, { value: hfmt(hval(p.plate)) });
+    box.querySelector(".cmp-unit").textContent = t(lang, "per_100k");
+    box.querySelector(".cmp-unit").hidden = false;
+  }
+  const x = formatNumber(hval(hi.plate) / hval(lo.plate), lang, 1);
+  $("ratio").textContent = t(lang, "times", { x });
+  $("ratio-sr").textContent = t(lang, `health_times_sr_${key}`, {
+    hi: hi.name, a: hfmt(hval(hi.plate)), lo: lo.name, b: hfmt(hval(lo.plate)), x,
+  });
+  const k = H.visits.years.indexOf(state.year);
+  if (key === "doctors" && k >= 0) {
+    $("visits-note").hidden = false;
+    $("visits-note").textContent = t(lang, "visits_note", {
+      year: when(state.year), value: formatNumber(H.visits.values[k], lang),
+    });
+  }
 }
 
 // Work: Türkiye, or the selected region: its value as the big number, its rank among the
@@ -525,6 +584,10 @@ function renderList() {
     const v = (r) => tenths(r[state.work][i]);
     rows = order.map((r) => [1 + order.filter((q) => v(q) > v(r)).length, r]);
   }
+  if (isHealth()) {
+    const v = (p) => hround(p[state.health][i]);
+    rows = order.map((p) => [1 + order.filter((q) => v(q) > v(p)).length, p]);
+  }
   if (state.view === "bottom") rows = rows.reverse();
   if (state.view !== "all") {
     // five rows; for mean years, also every province tied with the fifth at one decimal
@@ -537,7 +600,9 @@ function renderList() {
   }
 
   const age = ageText(state.age);
-  if (isWork()) {
+  if (isHealth()) {
+    $("list-title").textContent = t(lang, `health_list_title_${state.health}`, { year: state.year });
+  } else if (isWork()) {
     $("list-title").textContent = state.work === "gap"
       ? t(lang, "work_gap_list_title", { year: state.year })
       : t(lang, "work_list_title", { sex: t(lang, `work_${state.work}_word`), year: state.year });
@@ -562,7 +627,12 @@ function renderList() {
   list.classList.toggle("work", isWork());
   document.querySelector(".content").classList.toggle("long", state.view === "all");
 
-  if (isWork()) {
+  if (isHealth()) {
+    const key = state.health;
+    list.innerHTML = rows.map(([rank, p]) => row(rank, p,
+      t(lang, "health_since", { year: when(H.years[0]), value: hfmt(p[key][0]) }),
+      sparkline(p[key], sparkRange[key]), hfmt(p[key][i]), t(lang, `health_unit_${key}`))).join("");
+  } else if (isWork()) {
     const key = state.work;
     // a region row: its first province stands for it when the row is tapped (see pick)
     const unit = (r) => ({ plate: r.plates[0], name: r.name });
@@ -635,6 +705,9 @@ const provinceAt = (event) => dotAt(event)?.[2] ?? null;
 function tipText(plate) {
   const lang = state.lang;
   const p = byPlate.get(plate);
+  if (isHealth()) {
+    return t(lang, `health_tip_${state.health}`, { name: p.name, value: hfmt(hval(plate)), tr: hfmt(hval("TR")) });
+  }
   if (isWork()) {
     const r = regionOf.get(plate);
     if (state.work === "gap") {
@@ -660,7 +733,7 @@ function showTip(event, plate) {
     return;
   }
   tip.textContent = tipText(plate);
-  tip.classList.toggle("wrap", isWork());   // region names are long: let the box wrap
+  tip.classList.toggle("wrap", isWork() || isHealth());   // long texts (region names, health): let the box wrap
   tip.hidden = false;
   const box = $("map").parentElement.getBoundingClientRect();
   const half = tip.offsetWidth / 2;
@@ -680,10 +753,11 @@ function setHover(plate, event) {
 // --- Start ------------------------------------------------------------------------------------
 
 async function main() {
-  [P, M, E, W, S] = await Promise.all([
+  [P, M, E, W, H, S] = await Promise.all([
     fetchJSON("data/provinces.json"), fetchJSON("data/map.json"), fetchJSON("data/education.json"),
-    fetchJSON("data/work.json"), fetchJSON("data/site.json"),
+    fetchJSON("data/work.json"), fetchJSON("data/health.json"), fetchJSON("data/site.json"),
   ]);
+  for (const p of H.provinces) healthBy.set(p.plate, p);
   for (const r of W.regions) for (const plate of r.plates) regionOf.set(plate, r);
   if (regionOf.size !== P.provinces.length) throw new Error("work.json: every province needs one region");
   const rates = W.regions.flatMap((r) => [...r.female, ...r.male]);
@@ -706,7 +780,7 @@ async function main() {
   for (const p of P.provinces) byPlate.set(p.plate, p);
   for (const p of E.provinces) eduBy.set(p.plate, p);
   for (const [key, field, records] of [["current", "rel", P.provinces], ["real", "real_rel", P.provinces],
-    ["mean", "mean", E.provinces]]) {
+    ["mean", "mean", E.provinces], ["doctors", "doctors", H.provinces], ["beds", "beds", H.provinces]]) {
     const all = records.flatMap((p) => p[field]);
     sparkRange[key] = [Math.min(...all), Math.max(...all)];
   }
@@ -734,6 +808,7 @@ async function main() {
   onButton("[data-basis]", (d) => set({ basis: d.basis }));
   onButton("[data-edu]", (d) => set({ edu: d.edu }));
   onButton("[data-work]", (d) => set({ work: d.work }));
+  onButton("[data-health]", (d) => set({ health: d.health }));
   onButton("[data-view]", (d) => set({ view: d.view }));
   // age and year buttons are redrawn on every render: listen on their box, keep the focus
   $("sex-controls").addEventListener("click", (e) => {

@@ -113,7 +113,8 @@ export function applyShell(lang, years, onLang, sourceKey = "source", site = nul
     const [g1, g2] = site.gdp_years;
     const [e1, e2] = site.edu_years;
     const [w1, w2] = site.work_years;
-    el.textContent = t(lang, "source_site", { g1, g2, e1, e2, w1, w2 });
+    const [h1, h2] = site.health_years;
+    el.textContent = t(lang, "source_site", { g1, g2, e1, e2, w1, w2, h1, h2 });
   }
   for (const a of document.querySelectorAll("a[data-page]")) {
     a.href = `${a.dataset.page}?lang=${lang}`;

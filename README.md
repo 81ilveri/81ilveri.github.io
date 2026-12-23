@@ -2,10 +2,11 @@
 
 **Site: https://81ilveri.github.io/** (Turkish by default, English with the TR / EN switch)
 
-An interactive map comparing Türkiye's 81 provinces on three topics, from official TÜİK data:
+An interactive map comparing Türkiye's 81 provinces in four categories, from official TÜİK data:
 
-- **Output (Üretim):** GDP per capita, 2004–2025, at current prices and in real terms, with an
-  analysis of whether the gap between provinces is closing (convergence).
+- **Economy (Ekonomi, called Üretim before):** GDP per capita (output per person), 2004–2025,
+  at current prices and in real terms, with an analysis of whether the gap between provinces
+  is closing (convergence).
 - **Education (Eğitim):** mean years of schooling, 2011–2025, and the share of university
   graduates among women and men, 2011 and 2025.
 - **Work (Çalışma):** labour force participation rate of women and men aged 15 and over,
@@ -13,11 +14,13 @@ An interactive map comparing Türkiye's 81 provinces on three topics, from offic
   for 26 regions (NUTS 2). So this topic shows Türkiye or one region, never two provinces side
   by side, and always names the region. A region of a single province (İstanbul, Ankara,
   İzmir) carries the province's own value.
+- **Health (Sağlık):** doctors per 100,000 people and hospital beds per 100,000 people,
+  2007–2024, and visits per doctor for Türkiye as a whole, 2009–2024.
 
-**Status:** the static site in `docs/` is published with GitHub Pages: the map (all three topics),
+**Status:** the static site in `docs/` is published with GitHub Pages: the map (all four categories),
 the convergence page and the data and method page, in Turkish and English, for desktop and
 phone. The earlier Streamlit app (`app.py`, `views/`) still works and shows the GDP results;
-it has no education or work topic.
+it has no education, work or health category.
 
 ## Data sources
 
@@ -133,6 +136,38 @@ script stops with an error if a name is not one of the 81 provinces, if a provin
 region or in two, if a region or year is missing, or if a value is empty. The rates are
 survey estimates, so small differences between regions or years should not be over-read.
 
+### Health and official population
+
+TÜİK MEDAS, stored unchanged in `data/raw/` (pipe-separated, provinces in columns unless noted):
+
+- `tuik_health_personnel_by_type_sector_2002_2024.csv`: Sağlık Personeli Sayısı, number of
+  health personnel by type (specialist, general practitioner and resident doctors, dentists,
+  nurses, midwives, pharmacists) and sector (Ministry of Health, university, private).
+- `tuik_hospital_beds_per_100k_2002_2024.csv`: hospital beds per 100,000 people, TÜİK's own rate.
+- `tuik_visits_per_physician_turkiye_2009_2024.csv`: visits per physician, Türkiye only.
+- `tuik_population_adnks_2007_2025.csv`: ADNKS (address-based) population by province, one row
+  per province and year; some numbers are written in scientific notation (`1.2573836E7`).
+
+`python src/clean_health.py` writes to `data/clean/`:
+
+| file | content |
+|------|---------|
+| `population_adnks.csv` | `province`, `plate_code`, `year`, `population` |
+| `health_personnel.csv` | `province`, `plate_code`, `year`, `type`, `sector`, `count` |
+| `health_doctors_per_100k.csv` | `province`, `plate_code`, `year`, `doctors`, `population`, `per_100k` |
+| `health_beds_per_100k.csv` | `province`, `plate_code`, `year`, `beds_per_100k` |
+| `health_visits_per_physician.csv` | `year`, `visits` (Türkiye) |
+
+Doctors per 100,000 people = (Uzman + Pratisyen + Asistan Hekim, all three sectors) ÷ ADNKS
+population of the same year × 100,000; dentists, nurses, midwives and pharmacists are left
+out. This uses the official ADNKS population, not the population derived from the GDP files
+(total GDP ÷ GDP per capita), which is higher; the Economy calculations are unchanged. The
+script stops with an error if a province, year, personnel type or sector is missing, if a
+value is empty, or if the 81 provinces do not add up to Türkiye (personnel and population).
+Doctors are counted where they work and people also use hospitals in other provinces, so the
+rate says where doctors are, not who they treat. Small provinces can change sharply from year
+to year.
+
 ### Province boundaries
 
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m *Admin 1 – States, Provinces*,
@@ -165,7 +200,8 @@ GitHub Pages serves the `docs/` folder of the `main` branch as it is.
 
 ```
 docs/index.html         Map: two provinces compared, dotted map by year, ranked list;
-                        topics Üretim (GDP), Eğitim (education) and Çalışma (work)
+                        categories Ekonomi (GDP), Eğitim (education), Çalışma (work)
+                        and Sağlık (health)
 docs/convergence.html   Convergence: summary, sigma and beta charts, nominal vs real,
                         population shift, price effect
 docs/method.html        Data and method: sources, definitions, known limits
@@ -179,7 +215,8 @@ docs/data/*.json        every figure the site shows, written by src/export_web.p
 
 No figure is typed by hand in the HTML or JavaScript: every number comes from the JSON
 files. The page state (language, topic, provinces, year, series, period) is kept in the URL,
-so a link opens the same view. Links without a topic open Üretim.
+so a link opens the same view. Links without a topic open Ekonomi (the former Üretim), so old
+links keep working.
 
 `python src/export_web.py` reads `data/clean/`, the boundary file, `src/convergence.py`
 and `src/i18n.py`, and writes:
@@ -192,6 +229,7 @@ and `src/i18n.py`, and writes:
 | `texts.json` | the Turkish and English texts of `src/i18n.py` |
 | `education.json` | mean years per province and year; graduate shares by sex and age band; the provinces where women lead; the share of unknown level |
 | `work.json` | per region (26) and year: women's and men's labour force participation rate and the gap in points, the provinces of each region, and per year whether the highest women's rate is below the lowest men's rate |
+| `health.json` | per province and year (2007–2024): doctors and hospital beds per 100,000 people; Türkiye's doctor count and ADNKS population; visits per doctor in Türkiye; the years each health source covers |
 | `site.json` | the years each source covers, for the source line in the menu |
 
 It stops with an error unless there are 81 provinces, consecutive years, no missing or
@@ -255,6 +293,7 @@ python src/build_real_gdp.py     # -> data/clean/gdp_real_per_capita.csv (run af
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
 python src/clean_education.py    # TÜİK .csv -> data/clean/education_*.csv
 python src/clean_labour.py       # TÜİK .csv -> data/clean/labour_*.csv
+python src/clean_health.py       # TÜİK .csv -> data/clean/health_*.csv, population_adnks.csv
 python src/export_web.py         # -> docs/data/*.json for the website (run last)
 ```
 

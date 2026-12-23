@@ -66,6 +66,8 @@ WORK_REGION_FILE = ROOT / "data" / "clean" / "labour_regions.csv"
 HEALTH_DOCTORS_FILE = ROOT / "data" / "clean" / "health_doctors_per_100k.csv"
 HEALTH_BEDS_FILE = ROOT / "data" / "clean" / "health_beds_per_100k.csv"
 HEALTH_VISITS_FILE = ROOT / "data" / "clean" / "health_visits_per_physician.csv"
+HEALTH_PERSONNEL_FILE = ROOT / "data" / "clean" / "health_personnel.csv"
+POPULATION_FILE = ROOT / "data" / "clean" / "population_adnks.csv"
 REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
 OUT_DIR = ROOT / "docs" / "data"
 DOCS = ROOT / "docs"
@@ -287,6 +289,13 @@ def health_records() -> dict:
             raise ValidationError(f"health {name}: expected 81 provinces and Türkiye in every year, no empty value")
     if visits.isna().any().any():
         raise ValidationError("health: visits per physician has an empty value")
+    span = lambda table: [int(table["year"].min()), int(table["year"].max())]   # noqa: E731
+    sources = {   # the years each source file covers, for the data and method page
+        "personnel": span(pd.read_csv(HEALTH_PERSONNEL_FILE, usecols=["year"])),
+        "beds": span(pd.read_csv(HEALTH_BEDS_FILE, usecols=["year"])),
+        "population": span(pd.read_csv(POPULATION_FILE, usecols=["year"])),
+        "visits": span(visits),
+    }
 
     per = doctors.set_index(["plate_code", "year"])
     bed = beds.set_index(["plate_code", "year"])["beds_per_100k"]
@@ -299,12 +308,14 @@ def health_records() -> dict:
     provinces = [{"plate": plate, "name": names[plate], **unit(plate)}
                  for plate in sorted(units - {NATIONAL_CODE}, key=int)]
     turkey = {**unit(NATIONAL_CODE),
-              "doctor_count": [int(per.loc[(NATIONAL_CODE, y), "doctors"]) for y in years]}
+              "doctor_count": [int(per.loc[(NATIONAL_CODE, y), "doctors"]) for y in years],
+              "population": [int(per.loc[(NATIONAL_CODE, y), "population"]) for y in years]}   # ADNKS
     return {
         "years": years,
         "turkey": turkey,
         "provinces": provinces,
         "visits": {"years": [int(y) for y in visits["year"]], "values": [round(float(v)) for v in visits["visits"]]},
+        "sources": sources,
     }
 
 

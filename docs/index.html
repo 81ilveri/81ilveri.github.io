@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>81 İl: harita</title>
-<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim ve işgücüne katılma: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim, işgücüne katılma ve sağlık: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="81 İl">
 <meta property="og:title" content="81 İl: harita">
-<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim ve işgücüne katılma: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim, eğitim, işgücüne katılma ve sağlık: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:url" content="https://81ilveri.github.io/">
 <meta property="og:image" content="https://81ilveri.github.io/81il-profil-nane.png">
 <meta property="og:image:width" content="1080">
@@ -49,9 +49,10 @@
     </div>
     <section class="controls" data-t-aria="controls" aria-label="Seçimler">
       <div class="seg topic" role="group" data-t-aria="topic" aria-label="Konu">
-        <button type="button" data-topic="gdp" data-t="topic_gdp">Üretim</button>
-        <button type="button" data-topic="edu" data-t="topic_edu">Eğitim</button>
-        <button type="button" data-topic="work" data-t="topic_work">Çalışma</button>
+        <button type="button" data-topic="gdp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H2"/></svg><span data-t="topic_gdp">Ekonomi</span></button>
+        <button type="button" data-topic="edu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c3 2.6 9 2.6 12 0v-4.5M22 9v5"/></svg><span data-t="topic_edu">Eğitim</span></button>
+        <button type="button" data-topic="work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5h6v3M3 13h18"/></svg><span data-t="topic_work">Çalışma</span></button>
+        <button type="button" data-topic="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><span data-t="topic_health">Sağlık</span></button>
       </div>
       <div class="pair" id="pair">
         <label class="vh" for="province-a" data-t="province_a">Birinci il</label>
@@ -72,6 +73,10 @@
         <button type="button" data-edu="years" data-t="edu_years">Ortalama eğitim süresi</button>
         <button type="button" data-edu="sex" data-t="edu_sex">Kadın ve erkek</button>
       </div>
+      <div class="seg basis edu-view" id="health-seg" role="group" data-t-aria="health_measure" aria-label="Gösterge" hidden>
+        <button type="button" data-health="doctors" data-t="health_doctors">Hekim</button>
+        <button type="button" data-health="beds" data-t="health_beds">Hastane yatağı</button>
+      </div>
       <div class="seg basis edu-view" id="work-seg" role="group" data-t-aria="work_measure" aria-label="Gösterge" hidden>
         <button type="button" data-work="female" data-t="work_female">Kadın</button>
         <button type="button" data-work="male" data-t="work_male">Erkek</button>
@@ -82,6 +87,7 @@
 
   <main class="content">
     <section class="compare" data-t-aria="compare" aria-label="Karşılaştırma">
+      <p class="work-def" id="health-def" hidden></p>
       <p class="work-def" id="work-def" hidden><span id="work-def-text"></span> <strong id="work-regional"></strong></p>
       <div class="bars" id="bars" hidden></div>
       <p class="sex-note" id="sex-note" hidden></p>
@@ -91,6 +97,7 @@
       </div>
       <p class="ratio" id="ratio-box"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
       <p class="real-note" id="real-note" hidden></p>
+      <p class="real-note" id="visits-note" hidden></p>
       <div class="work-panel" id="work-panel" hidden></div>
       <p class="sex-note" id="work-finding" hidden></p>
       <div class="mapwrap">
