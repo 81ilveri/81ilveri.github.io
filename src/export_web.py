@@ -1,0 +1,290 @@
+"""Export the data for the static web site (docs/) as JSON files.
+
+Run:  python src/export_web.py
+
+Reads the cleaned CSVs in data/clean/, the province boundaries and the existing
+convergence code, and writes:
+
+    docs/data/provinces.json    per-province values, one array per series (2004 ... 2025)
+    docs/data/map.json          the dotted map: dot positions and the province of each dot
+    docs/data/convergence.json  sigma, beta and population results, nominal and real
+
+No figure on the site is typed by hand: every number the page shows comes from
+these files. The script stops with an error if a check fails, and writes nothing.
+
+Dotted map: the province shapes are projected onto a flat 360-unit-wide drawing
+(longitude and latitude scaled by the cosine of Türkiye's middle latitude, so
+shapes are not stretched), then a regular grid of points is laid over it. Each
+grid point inside a province becomes a dot of that province. A few small provinces
+contain no grid point; they get one dot at their label point (see place_dots).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from src.boundaries import GEOJSON_FILE, _plate_from_feature  # noqa: E402
+from src.clean_gdp import N_PROVINCES, NATIONAL_CODE, ValidationError  # noqa: E402
+from src.clean_gdp_volume import REFERENCE_YEAR  # noqa: E402
+from src.convergence import (  # noqa: E402
+    SERIES,
+    all_beta_results,
+    all_population_checks,
+    data_gaps,
+    load_provinces,
+    sigma_convergence,
+)
+
+NOMINAL_FILE = ROOT / "data" / "clean" / "gdp_per_capita.csv"
+REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
+OUT_DIR = ROOT / "docs" / "data"
+
+# Drawing of the dotted map, in SVG units (same frame as design/desktop.html).
+MAP_WIDTH = 360
+MAP_PAD = 1.5           # empty margin left and right of the country
+GRID_STEP = 6.2         # distance between neighbouring dots
+GRID_OFFSET = 3.1       # first grid line (half a step)
+
+# Same choices as the Streamlit convergence page (views/convergence_view.py).
+ALPHA = 0.05            # significance level used to pick the reading sentences
+RECENT = (2022, 2025)   # the period the price-effect section is about
+
+
+# --- Per-province values -------------------------------------------------------------
+
+def load_panel() -> pd.DataFrame:
+    """Nominal and real series in one table, one row per unit (81 + Türkiye) and year."""
+    nominal = pd.read_csv(NOMINAL_FILE, dtype={"plate_code": str})
+    real = pd.read_csv(REAL_FILE, dtype={"plate_code": str})
+    real = real.drop(columns=["province", "gdp_pc_rel_tr"])     # both already in `nominal`
+    return nominal.merge(real, on=["plate_code", "year"], how="outer", validate="one_to_one")
+
+
+def check_panel(panel: pd.DataFrame) -> list[int]:
+    """Stop unless every unit has every year and every value; return the years."""
+    errors = []
+    years = sorted(panel["year"].unique())
+    if years != list(range(years[0], years[-1] + 1)):
+        errors.append(f"years are not consecutive: {years}")
+    provinces = panel.loc[panel["plate_code"] != NATIONAL_CODE, "plate_code"].unique()
+    if sorted(provinces, key=int) != [str(i) for i in range(1, N_PROVINCES + 1)]:
+        errors.append(f"expected plate codes 1-{N_PROVINCES}, found {len(provinces)} provinces")
+    if NATIONAL_CODE not in set(panel["plate_code"]):
+        errors.append("Türkiye row missing")
+    counts = panel.groupby("plate_code")["year"].nunique()
+    short = counts[counts != len(years)]
+    if len(short):
+        errors.append(f"units without all {len(years)} years: {dict(short)}")
+    values = panel.drop(columns=["province", "plate_code", "year"])
+    if values.isna().any().any():
+        errors.append(f"missing values: {int(values.isna().sum().sum())}")
+    if (values <= 0).any().any():
+        errors.append("non-positive values")
+    if errors:
+        raise ValidationError("Panel check failed:\n- " + "\n- ".join(errors))
+    return [int(y) for y in years]
+
+
+def province_records(panel: pd.DataFrame, years: list[int]) -> dict:
+    """One record per unit, each series as an array in year order."""
+    def series(rows: pd.DataFrame, column: str, digits: int | None) -> list:
+        values = rows.set_index("year").loc[years, column]
+        return [int(v) for v in values] if digits is None else [round(float(v), digits) for v in values]
+
+    records = []
+    for plate, rows in panel.groupby("plate_code"):
+        records.append({
+            "plate": plate,
+            "name": rows["province"].iloc[0],
+            "tl": series(rows, "gdp_pc_tl", None),                # TL, current prices
+            "usd": series(rows, "gdp_pc_usd", None),              # USD, current prices
+            "rel": series(rows, "gdp_pc_rel_tr", 2),              # Türkiye = 100, nominal
+            "real_tl": series(rows, "gdp_pc_real_tl", None),      # TL at 2009 prices (chained volume)
+            "real_rel": series(rows, "gdp_pc_real_rel_tr", 2),    # Türkiye = 100, real
+            "population": series(rows, "population", None),      # derived, see build_real_gdp.py
+        })
+    national = next(r for r in records if r["plate"] == NATIONAL_CODE)
+    provinces = sorted((r for r in records if r["plate"] != NATIONAL_CODE), key=lambda r: int(r["plate"]))
+    return {
+        "years": years,
+        "real_reference_year": REFERENCE_YEAR,
+        "turkey": national,
+        "provinces": provinces,
+    }
+
+
+# --- Dotted map ------------------------------------------------------------------------
+
+def load_shapes() -> dict[str, dict]:
+    """{plate: {"rings": [outer rings as (n, 2) lon/lat arrays], "label": (lon, lat)}}."""
+    with GEOJSON_FILE.open(encoding="utf-8") as f:
+        features = json.load(f)["features"]
+    shapes = {}
+    for feature in features:
+        geom = feature["geometry"]
+        polygons = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        props = feature["properties"]
+        shapes[_plate_from_feature(feature)] = {
+            # outer ring and holes; a point is inside if it is inside an odd number of rings
+            "rings": [np.asarray(ring, dtype=float) for polygon in polygons for ring in polygon],
+            "label": (float(props["longitude"]), float(props["latitude"])),
+        }
+    return shapes
+
+
+class Projection:
+    """Longitude/latitude -> drawing units. Equirectangular, true to scale at the middle latitude."""
+
+    def __init__(self, shapes: dict[str, dict]):
+        points = np.vstack([ring for s in shapes.values() for ring in s["rings"]])
+        self.lon0, self.lat0 = points[:, 0].min(), points[:, 1].max()
+        lon_span = points[:, 0].max() - self.lon0
+        mid_lat = (points[:, 1].min() + self.lat0) / 2
+        self.kx = (MAP_WIDTH - 2 * MAP_PAD) / lon_span
+        self.ky = self.kx / math.cos(math.radians(mid_lat))
+        self.height = (self.lat0 - points[:, 1].min()) * self.ky
+
+    def __call__(self, lon, lat):
+        return MAP_PAD + (np.asarray(lon) - self.lon0) * self.kx, (self.lat0 - np.asarray(lat)) * self.ky
+
+
+def inside(x: np.ndarray, y: np.ndarray, rings: list[np.ndarray]) -> np.ndarray:
+    """Even-odd ray casting: True for points inside the shape (holes respected)."""
+    result = np.zeros(x.shape, dtype=bool)
+    for ring in rings:
+        xs, ys = ring[:, 0], ring[:, 1]
+        x1, y1, x2, y2 = xs[:-1], ys[:-1], xs[1:], ys[1:]
+        for a, b, c, d in zip(x1, y1, x2, y2):
+            crosses = ((b > y) != (d > y)) & (x < (c - a) * (y - b) / (d - b + 1e-300) + a)
+            result ^= crosses
+    return result
+
+
+def place_dots(shapes: dict[str, dict], proj: Projection) -> tuple[list, dict, list[str]]:
+    """Grid dots per province, plus one marker point per province (its label point)."""
+    gx = np.arange(GRID_OFFSET, MAP_WIDTH, GRID_STEP)
+    gy = np.arange(GRID_OFFSET, proj.height, GRID_STEP)
+    X, Y = np.meshgrid(gx, gy)
+    X, Y = X.ravel(), Y.ravel()
+    owner = np.full(X.shape, "", dtype=object)
+    for plate, shape in shapes.items():
+        rings = [np.column_stack(proj(r[:, 0], r[:, 1])) for r in shape["rings"]]
+        owner[inside(X, Y, rings) & (owner == "")] = plate
+
+    dots = [[round(float(x), 1), round(float(y), 1), p] for x, y, p in zip(X, Y, owner) if p]
+    markers = {}
+    added = []
+    for plate, shape in shapes.items():
+        mx, my = proj(*shape["label"])
+        markers[plate] = [round(float(mx), 1), round(float(my), 1)]
+        if not any(d[2] == plate for d in dots):
+            # too small for the grid: one dot at its label point, so it can still be seen and tapped
+            dots.append([markers[plate][0], markers[plate][1], plate])
+            added.append(plate)
+    dots.sort(key=lambda d: (d[1], d[0]))
+    return dots, markers, added
+
+
+def map_records(shapes: dict[str, dict]) -> tuple[dict, list[str]]:
+    proj = Projection(shapes)
+    dots, markers, added = place_dots(shapes, proj)
+    return {
+        "width": MAP_WIDTH,
+        "height": round(proj.height, 1),
+        "step": GRID_STEP,
+        "dots": dots,                 # [x, y, plate]
+        "markers": markers,           # plate -> [x, y], used to mark the two selected provinces
+        "off_grid": sorted(added, key=int),
+    }, added
+
+
+# --- Convergence -------------------------------------------------------------------------
+
+def _num(value: float, digits: int = 6):
+    """Round to `digits` significant digits; NaN becomes null (JSON has no NaN)."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    return float(f"{value:.{digits}g}")
+
+
+def convergence_records() -> dict:
+    df = load_provinces()
+    out = {"alpha": ALPHA, "recent": list(RECENT), "series": {}}
+    for name, column in SERIES.items():
+        sigma = sigma_convergence(df, column)
+        out["series"][name] = {
+            "sigma": [{"year": int(r.year), "sd_log": _num(r.sd_log), "cv": _num(r.cv)}
+                      for r in sigma.itertuples()],
+            "beta": [{
+                "start": b.start, "end": b.end, "n": b.n,
+                "beta": _num(b.beta), "ci_low": _num(b.ci_low), "ci_high": _num(b.ci_high),
+                "p": _num(b.p_value), "r2": _num(b.r2), "intercept": _num(b.intercept), "lambda": _num(b.lam),
+                # scatter points: plate, starting index, average annual log growth
+                "points": [[p.plate_code, _num(p.rel_start, 5), _num(p.growth, 5)]
+                           for p in b.points.itertuples()],
+            } for b in all_beta_results(df, column)],
+        }
+    out["population"] = [{
+        "start": c.start, "end": c.end,
+        "beta_pop": _num(c.beta_pop.estimate), "p": _num(c.beta_pop.p_value), "r2": _num(c.r2),
+        "beta_pc": _num(c.beta_pc), "beta_gdp": _num(c.beta_gdp), "part": _num(c.migration_part),
+    } for c in all_population_checks(df, SERIES["real"])]
+    out["gaps"] = {k: _num(v) for k, v in data_gaps().items()}
+    return out
+
+
+# --- Main ----------------------------------------------------------------------------------
+
+def write_json(path: Path, data: dict) -> int:
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    path.write_text(text, encoding="utf-8")
+    return len(text.encode("utf-8"))
+
+
+def main() -> int:
+    try:
+        panel = load_panel()
+        years = check_panel(panel)
+        provinces = province_records(panel, years)
+
+        shapes = load_shapes()
+        missing = sorted(set(p["plate"] for p in provinces["provinces"]) - set(shapes), key=int)
+        if missing:
+            raise ValidationError(f"provinces with no shape on the map: {missing}")
+        map_data, added = map_records(shapes)
+        no_dot = set(shapes) - {d[2] for d in map_data["dots"]}
+        if no_dot:
+            raise ValidationError(f"provinces with no dot: {sorted(no_dot, key=int)}")
+
+        convergence = convergence_records()
+    except (ValidationError, OSError, KeyError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    sizes = {
+        "provinces.json": write_json(OUT_DIR / "provinces.json", provinces),
+        "map.json": write_json(OUT_DIR / "map.json", map_data),
+        "convergence.json": write_json(OUT_DIR / "convergence.json", convergence),
+    }
+    print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
+    small = ", ".join(next(p["name"] for p in provinces["provinces"] if p["plate"] == a) for a in added)
+    print(f"Map: {len(map_data['dots'])} dots, every province has at least one"
+          + (f"; off-grid dot for: {small}" if small else ""))
+    for name, size in sizes.items():
+        print(f"Wrote docs/data/{name} ({size / 1024:.1f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
