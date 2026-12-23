@@ -444,3 +444,64 @@ tbody tr + tr > * { border-top: 2px dashed var(--line); }
   .bottom a[aria-current="page"]::before { right: calc(100% - 1px); background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--ground) 20px); }
   .bottom a[aria-current="page"]::after { left: calc(100% - 1px); background: radial-gradient(circle at 100% 100%, transparent 19.5px, var(--ground) 20px); }
 }
+
+/* === Map page: topic switch and the education topic ==================================== */
+
+.topic { flex: 0 1 auto; background: var(--pill); border-radius: 28px; padding: 6px; }
+.topic button { min-height: 44px; border-radius: 22px; font-size: 18px; padding: 0 22px; }
+.edu-view { flex: 1 1 420px; }
+.edu-view button { flex: 1 1 auto; padding: 0 14px; line-height: 1.15; }
+
+/* women and men: two bars per province */
+.bars { padding: 28px 32px 0; display: flex; flex-direction: column; gap: 18px; }
+.bars-title { margin: 0; font-size: 18px; color: var(--onDeep); }
+.bar-name { font-size: 25px; font-weight: 600; margin-bottom: 4px; }
+.bar-row { display: grid; grid-template-columns: 72px 1fr 76px; align-items: center; gap: 14px; min-height: 32px; }
+.bar-label { color: var(--onDeep); }
+.bar-track { height: 16px; border-radius: 8px; background: var(--deeper); overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 8px; }
+.bar-fill.f { background: var(--hi); }
+.bar-fill.m { background: var(--lo); }
+.bar-val { text-align: right; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sex-note { margin: 0; padding: 18px 32px 0; font-size: 18px; line-height: 1.4; }
+
+/* age and year buttons in place of the slider */
+.sex-controls { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.mini { display: flex; align-items: center; gap: 14px; }
+.mini-label { font-size: 18px; font-weight: 500; }
+.dark-seg { background: var(--deep); border-radius: 26px; padding: 4px; }
+.dark-seg button { min-height: 44px; min-width: 76px; border-radius: 22px; padding: 0 16px; font-size: 18px; color: #FFFFFF; }
+.dark-seg button[aria-pressed="true"] { background: var(--hi); color: var(--ink); font-weight: 600; }
+
+/* women and men list: no sparkline, the two shares under the name */
+.list.edu-sex .who .val { white-space: normal; }
+.list.edu-sex .idx { width: 84px; }
+
+@media (min-width: 800px) {
+  /* topic on its own line above the provinces, so the header keeps its height across topics */
+  .topic { flex: 1 0 100%; display: flex; justify-content: flex-start; background: none; padding: 0; gap: 6px; }
+  .topic button { flex: 0 0 auto; background: var(--pill); }
+  .topic button[aria-pressed="true"] { background: var(--deep); }
+}
+
+@media (max-width: 799px) {
+  .topic { margin-top: 16px; display: flex; background: var(--deeper); border-radius: 26px; padding: 4px; }
+  .topic button { flex: 1; font-size: 16px; color: #FFFFFF; }
+  .topic button[aria-pressed="true"] { background: var(--ground); color: var(--ink); font-weight: 600; }
+  .edu-view button { font-size: 15px; padding: 4px 10px; }
+  .bars { padding: 22px 20px 0; gap: 14px; }
+  .bars-title { font-size: 16px; }
+  .bar-name { font-size: 19px; }
+  .bar-row { grid-template-columns: 56px 1fr 64px; gap: 10px; }
+  .bar-val { font-size: 17px; }
+  .sex-note { padding: 14px 20px 0; font-size: 16px; }
+  .sex-controls { gap: 12px; }
+  .mini { flex: 1 1 100%; justify-content: space-between; }
+  .mini-label { font-size: 16px; }
+  .dark-seg button { font-size: 16px; min-width: 72px; }
+  .list.edu-sex .idx { width: 64px; }
+}
+
+/* line under the list title (women and men) */
+.rank-title { min-width: 0; }
+.list-sub { margin: 6px 0 0; font-size: 16px; line-height: 1.4; color: var(--soft); }

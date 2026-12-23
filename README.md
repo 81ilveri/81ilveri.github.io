@@ -2,13 +2,17 @@
 
 **Site: https://mehmet4uzun.github.io/81il/** (Turkish by default, English with the TR / EN switch)
 
-An interactive map comparing Türkiye's 81 provinces by GDP per capita, 2004–2025, and an
-analysis of whether the gap between provinces is closing (convergence), at current prices
-and in real terms.
+An interactive map comparing Türkiye's 81 provinces on two topics, from official TÜİK data:
 
-**Status:** the static site in `docs/` is published with GitHub Pages: the map, the
-convergence page and the data and method page, in Turkish and English, for desktop and phone.
-The earlier Streamlit app (`app.py`, `views/`) still works and shows the same results.
+- **Output (Üretim):** GDP per capita, 2004–2025, at current prices and in real terms, with an
+  analysis of whether the gap between provinces is closing (convergence).
+- **Education (Eğitim):** mean years of schooling, 2011–2025, and the share of university
+  graduates among women and men, 2011 and 2025.
+
+**Status:** the static site in `docs/` is published with GitHub Pages: the map (both topics),
+the convergence page and the data and method page, in Turkish and English, for desktop and
+phone. The earlier Streamlit app (`app.py`, `views/`) still works and shows the GDP results;
+it has no education topic.
 
 ## Data sources
 
@@ -79,6 +83,30 @@ Population is not an official series here: it is derived from TÜİK's own two f
 script checks that the 81 derived populations add up to Türkiye's every year (largest gap
 0.005%, in 2004) and that the real and nominal indices are equal in 2009.
 
+### Education
+
+TÜİK MEDAS, **Ulusal Eğitim İstatistikleri** (National Education Statistics), two pipe-separated
+CSV exports with the provinces in columns, stored unchanged in `data/raw/`:
+
+- `tuik_mean_years_schooling_2011_2025.csv`: Ortalama Eğitim Süresi (mean years of schooling,
+  population aged 25 and over, both sexes), every year 2011–2025, one decimal.
+- `tuik_education_level_by_sex_age_2011_2025.csv`: Bitirilen Eğitim Düzeyi (number of people
+  by sex, age group and completed level), 2011 and 2025. Empty cells mean zero.
+
+`python src/clean_education.py` writes to `data/clean/`:
+
+| file | content |
+|------|---------|
+| `education_mean_years.csv` | `province`, `plate_code`, `year`, `mean_years` |
+| `education_level.csv` | `province`, `plate_code`, `year`, `sex`, `sex_en`, `age_group`, `level`, `count` |
+| `education_university_share.csv` | per `sex` (female, male, total) and `age_band` (25-34, 25+): `graduates`, `known`, `unknown`, `share` in % |
+
+University graduate share = (Yüksekokul Veya Fakülte + Yüksek Lisans + Doktora) ÷ everyone of
+that sex and age band whose level is known (`Bilinmeyen` left out) × 100. The script stops with
+an error if a province or year is missing, a value is empty, or the 81 provinces do not add up
+to Türkiye in every cell of the counts file. Provinces are where people live, not where they
+studied.
+
 ### Province boundaries
 
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m *Admin 1 – States, Provinces*,
@@ -110,7 +138,8 @@ A static site with no framework and no build step: plain HTML, CSS and JavaScrip
 GitHub Pages serves the `docs/` folder of the `main` branch as it is.
 
 ```
-docs/index.html         Map: two provinces compared, dotted map by year, ranked list
+docs/index.html         Map: two provinces compared, dotted map by year, ranked list;
+                        topics Üretim (GDP) and Eğitim (education)
 docs/convergence.html   Convergence: summary, sigma and beta charts, nominal vs real,
                         population shift, price effect
 docs/method.html        Data and method: sources, definitions, known limits
@@ -118,12 +147,13 @@ docs/css/site.css       all styles (desktop, and a phone layout below 800 px)
 docs/js/common.js       translation, number formatting (Turkish / English), shared page shell
 docs/js/texts.js        texts used only by the site; the rest come from src/i18n.py
 docs/js/*-page.js       the logic of each page; charts are drawn as SVG by hand
+docs/js/counter.js      visitor counter (GoatCounter, see below)
 docs/data/*.json        every figure the site shows, written by src/export_web.py
 ```
 
 No figure is typed by hand in the HTML or JavaScript: every number comes from the JSON
-files. The page state (language, provinces, year, series, period) is kept in the URL, so a
-link opens the same view.
+files. The page state (language, topic, provinces, year, series, period) is kept in the URL,
+so a link opens the same view. Links without a topic open Üretim.
 
 `python src/export_web.py` reads `data/clean/`, the boundary file, `src/convergence.py`
 and `src/i18n.py`, and writes:
@@ -134,6 +164,8 @@ and `src/i18n.py`, and writes:
 | `map.json` | the dot grid of the map: each dot's position and province, and a marker per province |
 | `convergence.json` | sigma and beta results for both series, the population split, data checks |
 | `texts.json` | the Turkish and English texts of `src/i18n.py` |
+| `education.json` | mean years per province and year; graduate shares by sex and age band; the provinces where women lead; the share of unknown level |
+| `site.json` | the years each source covers, for the source line in the menu |
 
 It stops with an error unless there are 81 provinces, consecutive years, no missing or
 non-positive values, and at least one map dot per province. Run it again after the data
@@ -143,6 +175,15 @@ does not work):
 ```bash
 cd docs && python3 -m http.server 8000   # then open http://localhost:8000
 ```
+
+**Site address.** It is set in one place, `SITE_URL` in `src/export_web.py`: the script writes
+it into the link-preview tags (`og:url`, `og:image`) of every page. To move the site, change
+`SITE_URL`, run `python src/export_web.py`, and update the link at the top of this README.
+
+**Visitor counter.** `docs/js/counter.js` loads [GoatCounter](https://www.goatcounter.com/)
+(no cookies). It counts each page once per load, sends only the path (never the `?...` part),
+is not loaded on localhost, and nothing on the page depends on it, so the site works when it
+is blocked.
 
 ## Cleaned data: `data/clean/gdp_per_capita.csv`
 
@@ -185,6 +226,7 @@ python src/clean_sectors.py      # TÜİK .xls -> data/clean/sector_shares.csv
 python src/clean_gdp_volume.py   # TÜİK .xls -> data/clean/gdp_total.csv, gdp_volume_index.csv
 python src/build_real_gdp.py     # -> data/clean/gdp_real_per_capita.csv (run after the two above)
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
+python src/clean_education.py    # TÜİK .csv -> data/clean/education_*.csv
 python src/export_web.py         # -> docs/data/*.json for the website (run last)
 ```
 

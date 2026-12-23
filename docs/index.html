@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>81 İl: harita</title>
-<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim, 2004–2025: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta name="description" content="Türkiye’nin 81 ilinde kişi başına üretim ve eğitim: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="81 İl">
 <meta property="og:title" content="81 İl: harita">
-<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim, 2004–2025: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
+<meta property="og:description" content="Türkiye’nin 81 ilinde kişi başına üretim ve eğitim: iki ili karşılaştırın, yıl yıl haritada görün. TÜİK verisiyle.">
 <meta property="og:url" content="https://mehmet4uzun.github.io/81il/">
 <meta property="og:image" content="https://mehmet4uzun.github.io/81il/81il-profil-nane.png">
 <meta property="og:image:width" content="1080">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <script type="module" src="js/map-page.js"></script>
+<script async src="js/counter.js"></script>
 </head>
 <body>
 <div class="app">
@@ -34,7 +35,7 @@
     <a data-page="method.html" href="method.html" data-t="nav_method">Veri ve yöntem</a>
   </div>
   <div class="side-foot">
-    <span data-source></span>
+    <span data-source-site></span>
     <p class="credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span><br><a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></p>
     <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
   </div>
@@ -47,6 +48,10 @@
       <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
     </div>
     <section class="controls" data-t-aria="controls" aria-label="Seçimler">
+      <div class="seg topic" role="group" data-t-aria="topic" aria-label="Konu">
+        <button type="button" data-topic="gdp" data-t="topic_gdp">Üretim</button>
+        <button type="button" data-topic="edu" data-t="topic_edu">Eğitim</button>
+      </div>
       <div class="pair">
         <label class="vh" for="province-a" data-t="province_a">Birinci il</label>
         <select id="province-a"></select>
@@ -58,36 +63,48 @@
         <button type="button" data-basis="current" data-t="basis_current">Cari fiyatla</button>
         <button type="button" data-basis="real" data-t="basis_real">Reel</button>
       </div>
+      <div class="seg basis edu-view" role="group" data-t-aria="edu_measure" aria-label="Gösterge" hidden>
+        <button type="button" data-edu="years" data-t="edu_years">Ortalama eğitim süresi</button>
+        <button type="button" data-edu="sex" data-t="edu_sex">Kadın ve erkek</button>
+      </div>
     </section>
   </header>
 
   <main class="content">
     <section class="compare" data-t-aria="compare" aria-label="Karşılaştırma">
-      <div class="cmp-names">
+      <div class="bars" id="bars" hidden></div>
+      <p class="sex-note" id="sex-note" hidden></p>
+      <div class="cmp-names" id="cmp-names">
         <div class="cmp-side" id="cmp-hi"><div class="cmp-name"></div><div class="cmp-val"></div><div class="cmp-unit"></div></div>
         <div class="cmp-side cmp-right" id="cmp-lo"><div class="cmp-name"></div><div class="cmp-val"></div><div class="cmp-unit"></div></div>
       </div>
-      <p class="ratio"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
+      <p class="ratio" id="ratio-box"><span class="vh" id="ratio-sr"></span><span id="ratio" aria-hidden="true"></span></p>
       <p class="real-note" id="real-note" hidden></p>
       <div class="mapwrap">
         <svg id="map" viewBox="0 -14 360 170" role="img"></svg>
         <div class="tip" id="tip" aria-hidden="true" hidden></div>
       </div>
       <div class="legend">
-        <span><span class="sw sw-lo"></span><span data-t="legend_lo"></span></span>
-        <span><span class="sw sw-mid"></span><span data-t="legend_mid"></span></span>
-        <span><span class="sw sw-hi"></span><span data-t="legend_hi"></span></span>
+        <span><span class="sw sw-lo"></span><span id="legend-lo"></span></span>
+        <span><span class="sw sw-mid"></span><span id="legend-mid"></span></span>
+        <span><span class="sw sw-hi"></span><span id="legend-hi"></span></span>
       </div>
       <div class="year-box">
-        <label for="year"><span data-t="year">Yıl</span><span class="year-val" id="year-val"></span></label>
-        <input id="year" type="range" step="1">
-        <div class="ticks" aria-hidden="true"><span id="year-first"></span><span id="year-last"></span></div>
+        <div id="slider-box">
+          <label for="year"><span data-t="year">Yıl</span><span class="year-val" id="year-val"></span></label>
+          <input id="year" type="range" step="1">
+          <div class="ticks" aria-hidden="true"><span id="year-first"></span><span id="year-last"></span></div>
+        </div>
+        <div class="sex-controls" id="sex-controls" hidden>
+          <div class="mini"><span class="mini-label" id="age-label" data-t="age">Yaş</span><div class="seg dark-seg" role="group" aria-labelledby="age-label" id="age-seg"></div></div>
+          <div class="mini"><span class="mini-label" id="year-label" data-t="year">Yıl</span><div class="seg dark-seg" role="group" aria-labelledby="year-label" id="year-seg"></div></div>
+        </div>
       </div>
     </section>
 
     <section class="ranking">
       <div class="rank-head">
-        <h1 id="list-title"></h1>
+        <div class="rank-title"><h1 id="list-title"></h1><p class="list-sub" id="list-sub" hidden></p></div>
         <div class="seg tabs" role="group" data-t-aria="list_views" aria-label="Liste">
           <button type="button" data-view="top" data-t="view_top">En yüksek</button>
           <button type="button" data-view="bottom" data-t="view_bottom">En düşük</button>
@@ -95,7 +112,7 @@
         </div>
       </div>
       <div class="list" id="list"></div>
-      <p class="note"><span data-t="list_note"></span><span class="phone-only"> <span data-source></span></span></p>
+      <p class="note"><span id="list-note"></span><span class="phone-only"> <span data-source></span></span></p>
     </section>
   </main>
 

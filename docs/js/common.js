@@ -54,6 +54,29 @@ export function formatPValue(p, lang) {
   return p < 0.001 ? `< ${formatNumber(0.001, lang, 3)}` : formatNumber(p, lang, 3);
 }
 
+// Turkish locative suffix by vowel harmony and the last sound:
+// "Muğla" -> "Muğla’da", "Kırıkkale" -> "Kırıkkale’de", 2011 -> "2011’de", 2025 -> "2025’te".
+const ONES = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
+const TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+
+function locativeSuffix(word) {
+  const lower = word.toLocaleLowerCase("tr");
+  const lastVowel = [...lower].reverse().find((c) => "aıoueiöü".includes(c));
+  const back = "aıou".includes(lastVowel);
+  const hard = "fstkçşhp".includes(lower.at(-1));
+  return (hard ? "t" : "d") + (back ? "a" : "e");
+}
+
+export function trLocative(nameOrNumber) {
+  let word = String(nameOrNumber);
+  if (typeof nameOrNumber === "number") {
+    // the suffix follows the last word of the number as it is read aloud
+    const n = nameOrNumber;
+    word = n % 10 ? ONES[n % 10] : n % 100 ? TENS[(n % 100) / 10] : n % 1000 ? "yüz" : "bin";
+  }
+  return `${nameOrNumber}’${locativeSuffix(word)}`;
+}
+
 export function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
@@ -72,12 +95,19 @@ export function langFromURL() {
 // Fill every element marked data-t / data-t-aria, set the page language, and point
 // the page links and the TR/EN links at the right URLs. onLang(lang) runs when the
 // visitor switches language (the page re-renders itself, no reload).
-export function applyShell(lang, years, onLang) {
+// site: data/site.json (the years each source covers), for the source line in the menu.
+export function applyShell(lang, years, onLang, sourceKey = "source", site = null) {
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(lang, el.dataset.t);
   for (const el of document.querySelectorAll("[data-t-aria]")) el.setAttribute("aria-label", t(lang, el.dataset.tAria));
   for (const el of document.querySelectorAll("[data-source]")) {
-    el.textContent = t(lang, "source", { first: years[0], last: years[years.length - 1] });
+    el.textContent = t(lang, sourceKey, { first: years[0], last: years[years.length - 1] });
+  }
+  for (const el of document.querySelectorAll("[data-source-site]")) {
+    if (!site) throw new Error("applyShell: data/site.json is needed for the source line");
+    const [g1, g2] = site.gdp_years;
+    const [e1, e2] = site.edu_years;
+    el.textContent = t(lang, "source_site", { g1, g2, e1, e2 });
   }
   for (const a of document.querySelectorAll("a[data-page]")) {
     a.href = `${a.dataset.page}?lang=${lang}`;

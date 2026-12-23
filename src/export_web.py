@@ -11,6 +11,7 @@ convergence code, and writes:
     docs/data/texts.json        the app's texts from src/i18n.py, so the site reuses its wording
     docs/data/education.json    mean years of schooling (2011 ... 2025) and the share of
                                 university graduates by sex and age band (2011 and 2025)
+    docs/data/site.json         the years each source covers, for the source line in the menu
 
 No figure on the site is typed by hand: every number the page shows comes from
 these files. The script stops with an error if a check fails, and writes nothing.
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -55,6 +57,12 @@ EDU_MEAN_FILE = ROOT / "data" / "clean" / "education_mean_years.csv"
 EDU_SHARE_FILE = ROOT / "data" / "clean" / "education_university_share.csv"
 REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
 OUT_DIR = ROOT / "docs" / "data"
+DOCS = ROOT / "docs"
+
+# The published address of the site. Change it here only: this script writes it into the
+# link-preview tags (og:url, og:image) of every page. The README links to it as well.
+SITE_URL = "https://mehmet4uzun.github.io/81il/"
+PAGES = {"index.html": "", "convergence.html": "convergence.html", "method.html": "method.html"}
 
 # Drawing of the dotted map, in SVG units (same frame as design/desktop.html).
 MAP_WIDTH = 360
@@ -136,8 +144,8 @@ def education_records() -> dict:
     """Mean years of schooling per year, and university graduate shares by sex and age band.
 
     Shares are in % of people whose level is known, kept with 4 decimals, as
-    [first year, last year]. women_ahead counts the provinces where the women's share
-    is higher than the men's, compared before rounding.
+    [first year, last year]. women_ahead lists, per age band and year, the plate codes of
+    the provinces where the women's share is higher than the men's (before rounding).
     """
     mean = pd.read_csv(EDU_MEAN_FILE, dtype={"plate_code": str})
     share = pd.read_csv(EDU_SHARE_FILE, dtype={"plate_code": str})
@@ -175,12 +183,11 @@ def education_records() -> dict:
     national = next(r for r in records if r["plate"] == NATIONAL_CODE)
     provinces = sorted((r for r in records if r["plate"] != NATIONAL_CODE), key=lambda r: int(r["plate"]))
 
-    women_ahead = {}
-    for band in bands:
-        women_ahead[band] = [
-            int(sum(by_unit[(p["plate"], band, "female", y)] > by_unit[(p["plate"], band, "male", y)]
-                    for p in provinces))
-            for y in share_years]
+    women_ahead = {
+        band: [[p["plate"] for p in provinces
+                if by_unit[(p["plate"], band, "female", y)] > by_unit[(p["plate"], band, "male", y)]]
+               for y in share_years]
+        for band in bands}
     unknown_share = {}   # people with unknown level, % of everyone in the band (Türkiye, both sexes)
     for band in bands:
         rows = [unknown.loc[(NATIONAL_CODE, band, "total", y)] for y in share_years]
@@ -319,6 +326,26 @@ def convergence_records() -> dict:
 
 # --- Main ----------------------------------------------------------------------------------
 
+def set_site_address(url: str) -> list[str]:
+    """Write the site address into the og:url and og:image tags; return the changed pages."""
+    if not url.endswith("/"):
+        raise ValidationError(f"SITE_URL must end with '/': {url}")
+    url_tag = re.compile(r'(<meta property="og:url" content=")[^"]*(")')
+    image_tag = re.compile(r'(<meta property="og:image" content=")[^"]*?([^"/]+)(")')
+    changed = []
+    for page, path in PAGES.items():
+        file = DOCS / page
+        html = file.read_text(encoding="utf-8")
+        new, n_url = url_tag.subn(lambda m: m[1] + url + path + m[2], html)
+        new, n_image = image_tag.subn(lambda m: m[1] + url + m[2] + m[3], new)
+        if (n_url, n_image) != (1, 1):
+            raise ValidationError(f"{page}: expected one og:url and one og:image tag")
+        if new != html:
+            file.write_text(new, encoding="utf-8")
+            changed.append(page)
+    return changed
+
+
 def write_json(path: Path, data: dict) -> int:
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     path.write_text(text, encoding="utf-8")
@@ -346,6 +373,13 @@ def main() -> int:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
+    try:
+        changed = set_site_address(SITE_URL)
+    except (ValidationError, OSError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    print(f"Site address {SITE_URL}: " + (f"updated in {', '.join(changed)}" if changed else "already in every page"))
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     sizes = {
         "provinces.json": write_json(OUT_DIR / "provinces.json", provinces),
@@ -353,6 +387,10 @@ def main() -> int:
         "convergence.json": write_json(OUT_DIR / "convergence.json", convergence),
         "texts.json": write_json(OUT_DIR / "texts.json", TEXTS),
         "education.json": write_json(OUT_DIR / "education.json", education),
+        "site.json": write_json(OUT_DIR / "site.json", {
+            "gdp_years": [years[0], years[-1]],
+            "edu_years": [education["years"][0], education["years"][-1]],
+        }),
     }
     print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
     small = ", ".join(next(p["name"] for p in provinces["provinces"] if p["plate"] == a) for a in added)

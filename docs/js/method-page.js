@@ -1,12 +1,16 @@
 // Data and method page. Texts come from texts.js and src/i18n.py (data/texts.json);
 // the few figures shown (years, gaps, the Kırıkkale example) come from the data files.
 
-import { addTexts, applyShell, escapeHtml, fetchJSON, formatNumber, formatPercent, langFromURL, markdown, t } from "./common.js";
+import {
+  addTexts, applyShell, escapeHtml, fetchJSON, formatNumber, formatPercent, langFromURL, markdown, t, trLocative,
+} from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const EXAMPLE = { plate: "71", from: 2023, to: 2025 };   // Kırıkkale: real index 2023 -> 2025
+// Hakkari, Şırnak, Bingöl and Muş: unexplained jump in mean years of schooling, 2018 -> 2019
+const JUMP = { plates: ["30", "73", "12", "49"], from: 2018, to: 2019 };
 
-let P, C, lang;
+let P, C, E, S, lang;
 
 function list(id, keys, values = {}) {
   $(id).innerHTML = keys.map((k) => `<li>${markdown(t(lang, k, values))}</li>`).join("");
@@ -19,11 +23,16 @@ function render() {
     url.searchParams.set("lang", l);
     history.replaceState(null, "", url.search);
     render();
-  });
+  }, "source", S);
   document.title = t(lang, "title_method");
   const span = { first: P.years[0], last: P.years[P.years.length - 1] };
-  list("sources", ["m_src_gdp", "m_src_total", "m_src_index", "m_src_map", "m_src_raw"], span);
-  list("definitions", ["m_def_pc", "m_def_index", "m_def_pop", "m_def_real", "m_def_dots"]);
+  const [y1, y2] = E.share_years;
+  const edu = { e1: E.years[0], e2: E.years[E.years.length - 1], y1, y2 };
+  list("sources", ["m_src_gdp", "m_src_total", "m_src_index", "m_src_edu_mean", "m_src_edu_level", "m_src_map", "m_src_raw"],
+    { ...span, ...edu });
+  list("definitions", ["m_def_pc", "m_def_index", "m_def_pop", "m_def_real", "m_def_dots",
+    "m_def_edu_mean", "m_def_edu_grad", "m_def_edu_dots"], edu);
+  renderEducationLimits();
 
   const pct = (v, d) => formatPercent(v, lang, d);
   $("limits").innerHTML = markdown(t(lang, "nr_caveats", { chain_gap: pct(C.gaps.chain, 2), pop_gap: pct(C.gaps.population, 3) }))
@@ -38,12 +47,36 @@ function render() {
   }));
 }
 
+// Education limits: the unknown-level share and the 2018 -> 2019 jump come from the data.
+function renderEducationLimits() {
+  const when = (year) => (lang === "tr" ? trLocative(year) : year);
+  const [y1, y2] = E.share_years;
+  const [a, b] = E.unknown_share["25+"].map((v) => formatPercent(v / 100, lang, 1));
+  const one = (v) => formatNumber(v, lang, 1);
+  const at = (year) => E.years.indexOf(year);
+  const jumpers = JUMP.plates.map((plate) => E.provinces.find((p) => p.plate === plate));
+  const jumps = jumpers.map((p) => Math.round((p.mean[at(JUMP.to)] - p.mean[at(JUMP.from)]) * 10) / 10);
+  const names = jumpers.map((p) => p.name);
+  const joined = `${names.slice(0, -1).join(", ")} ${lang === "tr" ? "ve" : "and"} ${names[names.length - 1]}`;
+  $("edu-limits").innerHTML = markdown([
+    t(lang, "m_lim_live"),
+    t(lang, "m_lim_unknown", { y1: when(y1), y2: when(y2), a, b }),
+    t(lang, "m_lim_jump", {
+      names: joined, from: JUMP.from, to: JUMP.to, min: one(Math.min(...jumps)), max: one(Math.max(...jumps)),
+    }),
+    t(lang, "m_lim_cause"),
+  ].map((text) => `- ${text}`).join("\n"));
+}
+
 async function main() {
-  const [provinces, conv, texts] = await Promise.all([
+  const [provinces, conv, texts, education, site] = await Promise.all([
     fetchJSON("data/provinces.json"), fetchJSON("data/convergence.json"), fetchJSON("data/texts.json"),
+    fetchJSON("data/education.json"), fetchJSON("data/site.json"),
   ]);
   P = provinces;
   C = conv;
+  E = education;
+  S = site;
   addTexts(texts);
   lang = langFromURL();
   render();

@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const phone = matchMedia("(max-width: 799px)");
 const SVG = "http://www.w3.org/2000/svg";
 
-let C, years, state;
+let C, years, state, site;
 
 // --- State and URL -------------------------------------------------------------------
 
@@ -53,7 +53,7 @@ function table(id, name, columns, rows) {
 // --- Page ---------------------------------------------------------------------------------
 
 function render() {
-  applyShell(state.lang, years, (l) => set({ lang: l }));
+  applyShell(state.lang, years, (l) => set({ lang: l }), "source", site);
   document.title = tx("title_convergence");
   for (const b of document.querySelectorAll("[data-series]")) {
     b.setAttribute("aria-pressed", String(b.dataset.series === state.series));
@@ -331,7 +331,10 @@ function betaChart(result) {
 // --- Start ----------------------------------------------------------------------------------
 
 async function main() {
-  const [conv, texts] = await Promise.all([fetchJSON("data/convergence.json"), fetchJSON("data/texts.json")]);
+  const [conv, texts, siteData] = await Promise.all([
+    fetchJSON("data/convergence.json"), fetchJSON("data/texts.json"), fetchJSON("data/site.json"),
+  ]);
+  site = siteData;
   C = conv;
   years = C.series.nominal.sigma.map((r) => r.year);
   addTexts(texts);

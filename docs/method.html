@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>81 İl: veri ve yöntem</title>
-<meta name="description" content="Kaynaklar, tanımlar, nominal ve reel seri, bilinen sınırlar: 81 İl sitesindeki sayılar nasıl hesaplandı.">
+<meta name="description" content="Kaynaklar, tanımlar ve bilinen sınırlar: 81 İl sitesindeki üretim ve eğitim sayıları nasıl hesaplandı.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="81 İl">
 <meta property="og:title" content="81 İl: veri ve yöntem">
-<meta property="og:description" content="Kaynaklar, tanımlar, nominal ve reel seri, bilinen sınırlar: 81 İl sitesindeki sayılar nasıl hesaplandı.">
+<meta property="og:description" content="Kaynaklar, tanımlar ve bilinen sınırlar: 81 İl sitesindeki üretim ve eğitim sayıları nasıl hesaplandı.">
 <meta property="og:url" content="https://mehmet4uzun.github.io/81il/method.html">
 <meta property="og:image" content="https://mehmet4uzun.github.io/81il/81il-profil-nane.png">
 <meta property="og:image:width" content="1080">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <script type="module" src="js/method-page.js"></script>
+<script async src="js/counter.js"></script>
 </head>
 <body>
 <div class="app">
@@ -34,7 +35,7 @@
     <div class="side-current"><a data-page="method.html" href="method.html" aria-current="page" data-t="nav_method">Veri ve yöntem</a></div>
   </div>
   <div class="side-foot">
-    <span data-source></span>
+    <span data-source-site></span>
     <p class="credit"><span data-t="made_by">Hazırlayan: Mehmet Uzun</span><br><a href="https://www.instagram.com/81ilveri/" data-t="instagram">Instagram: @81ilveri</a></p>
     <div class="lang" role="group" data-t-aria="language" aria-label="Dil"><a data-lang="tr" lang="tr" href="?lang=tr">TR</a><a data-lang="en" lang="en" href="?lang=en">EN</a></div>
   </div>
@@ -57,6 +58,7 @@
     <section class="card" aria-labelledby="src-h">
       <h2 id="src-h" data-t="m_sources"></h2>
       <ul class="facts" id="sources"></ul>
+      <p class="small" data-t="m_counter"></p>
     </section>
 
     <section class="card" aria-labelledby="def-h">
@@ -78,7 +80,10 @@
 
     <section class="card" aria-labelledby="lim-h">
       <h2 id="lim-h" data-t="m_limits"></h2>
+      <h3 data-t="m_limits_gdp"></h3>
       <div id="limits"></div>
+      <h3 data-t="m_limits_edu"></h3>
+      <div id="edu-limits"></div>
     </section>
   </main>
 
