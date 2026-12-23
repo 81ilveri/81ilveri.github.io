@@ -11,3 +11,7 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Design drafts and source image (the site uses docs/81il-profil-nane.png)
+design/
+/81il-profil-nane.png

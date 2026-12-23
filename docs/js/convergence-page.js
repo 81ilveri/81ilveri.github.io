@@ -77,11 +77,11 @@ function renderBrief() {
   const pop = C.population[0];
   const first = sigma[0];
   const last = sigma[sigma.length - 1];
-  const narrowed = last.sd_log < first.sd_log && full.beta < 0 && full.p < C.alpha && full.lambda !== null;
+  const narrowed = last.sd_log < first.sd_log && full.beta < 0 && full.p < C.alpha;
   $("brief").hidden = !narrowed;
   if (!narrowed) return;
   const items = [
-    tx("brief_gap", { start: first.year, speed: pct(full.lambda, 1) }),
+    tx("brief_gap", { start: first.year }),
     tx("brief_real", { start: first.year, end: last.year, drop: pct(1 - last.sd_log / first.sd_log, 0) }),
   ];
   if (pop.p < C.alpha && pop.beta_pop > 0 && pop.beta_pc < 0 && pop.part !== null) {

@@ -1,10 +1,14 @@
-# Turkey's 81 Provinces: Regional Inequality Map
+# 81 İl: Regional Inequality in Türkiye's 81 Provinces
 
-An interactive map comparing Turkey's 81 provinces: regional inequality,
-convergence over time, and a development index whose weights the user chooses.
+**Site: https://mehmet4uzun.github.io/81il/** (Turkish by default, English with the TR / EN switch)
 
-**Status:** the map of GDP per capita and the convergence page (nominal and real) are done.
-The development index comes next.
+An interactive map comparing Türkiye's 81 provinces by GDP per capita, 2004–2025, and an
+analysis of whether the gap between provinces is closing (convergence), at current prices
+and in real terms.
+
+**Status:** the static site in `docs/` is published with GitHub Pages: the map, the
+convergence page and the data and method page, in Turkish and English, for desktop and phone.
+The earlier Streamlit app (`app.py`, `views/`) still works and shows the same results.
 
 ## Data sources
 
@@ -94,9 +98,50 @@ The app stops with an error if any of the 81 provinces does not match.
 data/raw/      original downloads (read-only)
 data/clean/    cleaned outputs created by the scripts
 src/           Python code (cleaning, boundaries, figures, convergence analysis, translations)
+docs/          the static website (published with GitHub Pages, see below)
 app.py         Streamlit entry point: language, navigation, shared title and footer
-views/         the app's pages (map, convergence)
+views/         the Streamlit app's pages (map, convergence)
 .streamlit/    Streamlit settings (visitors see no developer toolbar items)
+```
+
+## The website: `docs/`
+
+A static site with no framework and no build step: plain HTML, CSS and JavaScript modules.
+GitHub Pages serves the `docs/` folder of the `main` branch as it is.
+
+```
+docs/index.html         Map: two provinces compared, dotted map by year, ranked list
+docs/convergence.html   Convergence: summary, sigma and beta charts, nominal vs real,
+                        population shift, price effect
+docs/method.html        Data and method: sources, definitions, known limits
+docs/css/site.css       all styles (desktop, and a phone layout below 800 px)
+docs/js/common.js       translation, number formatting (Turkish / English), shared page shell
+docs/js/texts.js        texts used only by the site; the rest come from src/i18n.py
+docs/js/*-page.js       the logic of each page; charts are drawn as SVG by hand
+docs/data/*.json        every figure the site shows, written by src/export_web.py
+```
+
+No figure is typed by hand in the HTML or JavaScript: every number comes from the JSON
+files. The page state (language, provinces, year, series, period) is kept in the URL, so a
+link opens the same view.
+
+`python src/export_web.py` reads `data/clean/`, the boundary file, `src/convergence.py`
+and `src/i18n.py`, and writes:
+
+| file | content |
+|------|---------|
+| `provinces.json` | per province and year: TL, USD, index, real TL (2009 prices), real index, population |
+| `map.json` | the dot grid of the map: each dot's position and province, and a marker per province |
+| `convergence.json` | sigma and beta results for both series, the population split, data checks |
+| `texts.json` | the Turkish and English texts of `src/i18n.py` |
+
+It stops with an error unless there are 81 provinces, consecutive years, no missing or
+non-positive values, and at least one map dot per province. Run it again after the data
+changes. To view the site locally (the pages load JSON, so opening the files directly
+does not work):
+
+```bash
+cd docs && python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
 ## Cleaned data: `data/clean/gdp_per_capita.csv`
@@ -140,6 +185,7 @@ python src/clean_sectors.py      # TÜİK .xls -> data/clean/sector_shares.csv
 python src/clean_gdp_volume.py   # TÜİK .xls -> data/clean/gdp_total.csv, gdp_volume_index.csv
 python src/build_real_gdp.py     # -> data/clean/gdp_real_per_capita.csv (run after the two above)
 python src/fetch_boundaries.py   # downloads the Natural Earth boundaries (once)
+python src/export_web.py         # -> docs/data/*.json for the website (run last)
 ```
 
 Print the convergence results in the terminal:
@@ -153,7 +199,7 @@ labels, so it keeps working when TÜİK adds a new year. It stops with an error 
 the data does not contain exactly 81 provinces (plate codes 1–81) plus Türkiye,
 if any province-year is missing, non-positive or duplicated.
 
-## The app
+## The Streamlit app
 
 - Choropleth map of the 81 provinces coloured by `gdp_pc_rel_tr`, animated by year with
   Plotly's own slider and a Play/Pause button. All years are sent to the browser as
