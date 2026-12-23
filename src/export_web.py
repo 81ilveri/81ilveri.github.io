@@ -9,6 +9,8 @@ convergence code, and writes:
     docs/data/map.json          the dotted map: dot positions and the province of each dot
     docs/data/convergence.json  sigma, beta and population results, nominal and real
     docs/data/texts.json        the app's texts from src/i18n.py, so the site reuses its wording
+    docs/data/education.json    mean years of schooling (2011 ... 2025) and the share of
+                                university graduates by sex and age band (2011 and 2025)
 
 No figure on the site is typed by hand: every number the page shows comes from
 these files. The script stops with an error if a check fails, and writes nothing.
@@ -37,6 +39,7 @@ if __package__ in (None, ""):
 from src.boundaries import GEOJSON_FILE, _plate_from_feature  # noqa: E402
 from src.clean_gdp import N_PROVINCES, NATIONAL_CODE, ValidationError  # noqa: E402
 from src.clean_gdp_volume import REFERENCE_YEAR  # noqa: E402
+from src.clean_education import AGE_BANDS  # noqa: E402
 from src.i18n import TEXTS  # noqa: E402
 from src.convergence import (  # noqa: E402
     SERIES,
@@ -48,6 +51,8 @@ from src.convergence import (  # noqa: E402
 )
 
 NOMINAL_FILE = ROOT / "data" / "clean" / "gdp_per_capita.csv"
+EDU_MEAN_FILE = ROOT / "data" / "clean" / "education_mean_years.csv"
+EDU_SHARE_FILE = ROOT / "data" / "clean" / "education_university_share.csv"
 REAL_FILE = ROOT / "data" / "clean" / "gdp_real_per_capita.csv"
 OUT_DIR = ROOT / "docs" / "data"
 
@@ -122,6 +127,73 @@ def province_records(panel: pd.DataFrame, years: list[int]) -> dict:
         "real_reference_year": REFERENCE_YEAR,
         "turkey": national,
         "provinces": provinces,
+    }
+
+
+# --- Education ---------------------------------------------------------------------------
+
+def education_records() -> dict:
+    """Mean years of schooling per year, and university graduate shares by sex and age band.
+
+    Shares are in % of people whose level is known, kept with 4 decimals, as
+    [first year, last year]. women_ahead counts the provinces where the women's share
+    is higher than the men's, compared before rounding.
+    """
+    mean = pd.read_csv(EDU_MEAN_FILE, dtype={"plate_code": str})
+    share = pd.read_csv(EDU_SHARE_FILE, dtype={"plate_code": str})
+    for name, table in (("mean years", mean), ("graduate shares", share)):
+        if table.isna().any().any():
+            raise ValidationError(f"education {name}: missing values")
+        plates = set(table["plate_code"]) - {NATIONAL_CODE}
+        if plates != {str(i) for i in range(1, N_PROVINCES + 1)} or NATIONAL_CODE not in set(table["plate_code"]):
+            raise ValidationError(f"education {name}: expected 81 provinces and Türkiye")
+
+    years = sorted(int(y) for y in mean["year"].unique())
+    if years != list(range(years[0], years[-1] + 1)) or len(mean) != (N_PROVINCES + 1) * len(years):
+        raise ValidationError("education mean years: a province or year is missing")
+    share_years = sorted(int(y) for y in share["year"].unique())
+    bands = [band for band in AGE_BANDS if band in set(share["age_band"])]   # 25-34 first
+    sexes = ["female", "male", "total"]
+    if len(share) != (N_PROVINCES + 1) * len(share_years) * len(bands) * len(sexes):
+        raise ValidationError("education graduate shares: a province, year, sex or age band is missing")
+
+    by_unit = share.set_index(["plate_code", "age_band", "sex", "year"])["share"]
+    unknown = share.set_index(["plate_code", "age_band", "sex", "year"])[["known", "unknown"]]
+
+    def graduates(plate: str) -> dict:
+        return {band: {sex: [round(float(by_unit[(plate, band, sex, y)]), 4) for y in share_years]
+                       for sex in sexes} for band in bands}
+
+    records = []
+    for plate, rows in mean.groupby("plate_code"):
+        records.append({
+            "plate": plate,
+            "name": rows["province"].iloc[0],
+            "mean": [round(float(v), 1) for v in rows.set_index("year").loc[years, "mean_years"]],
+            "grad": graduates(plate),
+        })
+    national = next(r for r in records if r["plate"] == NATIONAL_CODE)
+    provinces = sorted((r for r in records if r["plate"] != NATIONAL_CODE), key=lambda r: int(r["plate"]))
+
+    women_ahead = {}
+    for band in bands:
+        women_ahead[band] = [
+            int(sum(by_unit[(p["plate"], band, "female", y)] > by_unit[(p["plate"], band, "male", y)]
+                    for p in provinces))
+            for y in share_years]
+    unknown_share = {}   # people with unknown level, % of everyone in the band (Türkiye, both sexes)
+    for band in bands:
+        rows = [unknown.loc[(NATIONAL_CODE, band, "total", y)] for y in share_years]
+        unknown_share[band] = [round(float(r["unknown"] / (r["known"] + r["unknown"]) * 100), 4) for r in rows]
+
+    return {
+        "years": years,
+        "share_years": share_years,
+        "bands": bands,
+        "turkey": national,
+        "provinces": provinces,
+        "women_ahead": women_ahead,
+        "unknown_share": unknown_share,
     }
 
 
@@ -269,6 +341,7 @@ def main() -> int:
             raise ValidationError(f"provinces with no dot: {sorted(no_dot, key=int)}")
 
         convergence = convergence_records()
+        education = education_records()
     except (ValidationError, OSError, KeyError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
@@ -279,11 +352,14 @@ def main() -> int:
         "map.json": write_json(OUT_DIR / "map.json", map_data),
         "convergence.json": write_json(OUT_DIR / "convergence.json", convergence),
         "texts.json": write_json(OUT_DIR / "texts.json", TEXTS),
+        "education.json": write_json(OUT_DIR / "education.json", education),
     }
     print(f"Years {years[0]}–{years[-1]} ({len(years)}), {len(provinces['provinces'])} provinces + Türkiye")
     small = ", ".join(next(p["name"] for p in provinces["provinces"] if p["plate"] == a) for a in added)
     print(f"Map: {len(map_data['dots'])} dots, every province has at least one"
           + (f"; off-grid dot for: {small}" if small else ""))
+    print(f"Education: mean years {education['years'][0]}–{education['years'][-1]}, "
+          f"graduate shares {education['share_years']}, age bands {education['bands']}")
     for name, size in sizes.items():
         print(f"Wrote docs/data/{name} ({size / 1024:.1f} KB)")
     return 0
